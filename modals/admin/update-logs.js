@@ -22,8 +22,8 @@ module.exports = {
       .split("|")
       .map((item) => {
         const trimmedItem = item.trim();
-        return trimmedItem.startsWith("+") || trimmedItem.startsWith("-") 
-          ? trimmedItem 
+        return trimmedItem.startsWith("+") || trimmedItem.startsWith("-")
+          ? trimmedItem
           : `+ ${trimmedItem}`;
       })
       .join("\n");
@@ -95,7 +95,6 @@ module.exports = {
 
         // Kirim embed ke update logs channel
         try {
-          // PERBAIKAN: Pakai config.channels.updateLogs
           const updateChannel = interaction.client.channels.cache.get(
             config.channels.updateLogs
           );
@@ -105,27 +104,30 @@ module.exports = {
             return;
           }
 
-        
+          // PERBAIKAN: Definisikan ICON_URL (mengambil icon server atau foto bot)
+          // Jika mau pakai link manual, ganti baris di bawah menjadi:
+          // const ICON_URL = "https://link-logo-kamu.png";
+          const ICON_URL =
+            interaction.guild?.iconURL() ||
+            interaction.client.user.displayAvatarURL();
 
           // Buat embed dengan styling seperti di gambar
           const embed = new EmbedBuilder()
             .setAuthor({
               name: interaction.user.username,
-              iconURL: interaction.user.displayAvatarURL({ dynamic: true }),
+              iconURL: interaction.user.displayAvatarURL(),
             })
-            .setTitle(`VL ${version} Forge`)
-            .setDescription(`\`\`\`diff\n${formattedLogs}\nand some minor bug fixes.\`\`\``)
+            .setTitle(`VC ${version} Forge`)
+            .setDescription(`\`\`\`diff\n${formattedLogs}\nand some minor bug fixes.\n\`\`\``)
             .setColor("#2b2d31")
             .setFooter({
-              text: "Valencia Roleplay • Still High",
-              iconURL:
-                "https://cdn.discordapp.com/attachments/1330494882778845301/1443922699033514034/20251128_181111.jpg?ex=692ad54e&is=692983ce&hm=53bb27e9c56bcb51e1fcf74d246d3f9aab58bd59f86902c557608c63df55284f&",
+              text: "GTA: Valen County • Still High",
+              iconURL: ICON_URL,
             })
             .setTimestamp();
 
           await updateChannel.send({ embeds: [embed] });
           console.log("Update log sent successfully!");
-
         } catch (error) {
           console.error("Error sending update log to channel:");
           console.error("Error:", error);

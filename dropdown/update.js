@@ -47,7 +47,7 @@ module.exports = {
           inline: false,
         })
         .setTimestamp()
-        .setFooter({ text: "Valencia Roleplay | Logs Update" });
+        .setFooter({ text: "GTA: Valen County | Logs Update" });
 
       interaction.reply({
         content: `Logs update untuk versi **${update.version}**:`,

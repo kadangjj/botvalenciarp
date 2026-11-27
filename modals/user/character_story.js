@@ -26,22 +26,22 @@ function removePendingRequest(characterName) {
 // Fungsi validasi Character Story
 function validateCharacterStory(story, characterName) {
   const errors = [];
-  
+
   // 0. Cek apakah story menyebutkan nama karakter
   const firstName = characterName.split('_')[0];
   const lastName = characterName.split('_')[1];
   const storyLower = story.toLowerCase();
-  
+
   const firstNameRegex = new RegExp(`\\b${firstName}\\b`, 'i');
   const lastNameRegex = new RegExp(`\\b${lastName}\\b`, 'i');
-  
+
   if (!firstNameRegex.test(story) && !lastNameRegex.test(story)) {
     errors.push(`Story harus menyebutkan nama karakter (${firstName} atau ${lastName})`);
   }
 
   // 0.5. Cek kata yang masuk akal (deteksi gibberish/random words)
   const words = story.toLowerCase().split(/\s+/).filter(w => w.length > 3);
-  
+
   // Cek pola konsonan berlebihan (kata Indonesia jarang punya 4+ konsonan berturut)
   const gibberishWords = words.filter(word => {
     // Lebih dari 4 konsonan berturut-turut
@@ -52,7 +52,7 @@ function validateCharacterStory(story, characterName) {
     if (/[qxz]{2,}/i.test(word)) return true;
     return false;
   });
-  
+
   if (gibberishWords.length > 3) {
     errors.push(`Terdeteksi ${gibberishWords.length} kata tidak wajar: ${gibberishWords.slice(0, 3).join(', ')}...`);
   }
@@ -64,7 +64,7 @@ function validateCharacterStory(story, characterName) {
       wordFrequency[word] = (wordFrequency[word] || 0) + 1;
     }
   });
-  
+
   const totalWords = words.length;
   for (const [word, count] of Object.entries(wordFrequency)) {
     if (count > totalWords * 0.15) {
@@ -79,7 +79,7 @@ function validateCharacterStory(story, characterName) {
     /(.)\1{4,}/gi, // 5 huruf sama berturut
     /(?:qw|we|er|rt|ty|yu|ui|io|op|as|sd|df|fg|gh|hj|jk|kl|zx|xc|cv|vb|bn|nm){3,}/gi // Keyboard sequence
   ];
-  
+
   for (const pattern of keyboardPatterns) {
     if (pattern.test(story)) {
       errors.push('Story mengandung huruf acak (keyboard mashing)');
@@ -95,12 +95,12 @@ function validateCharacterStory(story, characterName) {
     'tetapi', 'jika', 'maka', 'saat', 'ketika', 'saya', 'dia', 'mereka', 'ia',
     'tahun', 'hari', 'kota', 'rumah', 'sekolah', 'keluarga', 'orang', 'anak'
   ];
-  
+
   const foundCommonWords = commonIndonesianWords.filter(word => {
     const regex = new RegExp(`\\b${word}\\b`, 'i');
     return regex.test(storyLower);
   });
-  
+
   // Story 200+ kata harus minimal ada 10 kata umum
   if (foundCommonWords.length < 10) {
     errors.push('Story kurang natural. Gunakan Bahasa Indonesia yang benar');
@@ -110,7 +110,7 @@ function validateCharacterStory(story, characterName) {
   const vowels = story.match(/[aiueo]/gi) || [];
   const consonants = story.match(/[bcdfghjklmnpqrstvwxyz]/gi) || [];
   const vowelRatio = vowels.length / (vowels.length + consonants.length);
-  
+
   if (vowelRatio < 0.3 || vowelRatio > 0.6) {
     errors.push('Komposisi huruf tidak wajar (kemungkinan teks random)');
   }
@@ -133,7 +133,7 @@ function validateCharacterStory(story, characterName) {
     const regex = new RegExp(`\\b${word}\\b`, 'i');
     return regex.test(storyLower);
   });
-  
+
   if (foundAlay.length > 0) {
     errors.push(`Menggunakan kata tidak formal: ${foundAlay.join(', ')}`);
   }
@@ -144,7 +144,7 @@ function validateCharacterStory(story, characterName) {
     const regex = new RegExp(`\\b${word}\\b`, 'i');
     return regex.test(storyLower);
   });
-  
+
   if (foundFirstPerson) {
     errors.push('Menggunakan sudut pandang orang pertama (harus orang ketiga)');
   }
@@ -176,7 +176,7 @@ function validateCharacterStory(story, characterName) {
     const regex = new RegExp(`\\b${word}\\b`, 'i');
     return regex.test(storyLower);
   });
-  
+
   if (foundUnrealistic.length > 0) {
     errors.push(`Mengandung unsur tidak realistis: ${foundUnrealistic.join(', ')}`);
   }
@@ -187,7 +187,7 @@ function validateCharacterStory(story, characterName) {
     const regex = new RegExp(`\\b${name}\\b`, 'i');
     return regex.test(storyLower);
   });
-  
+
   if (foundFamous.length > 0) {
     errors.push(`Menggunakan nama terkenal/brand: ${foundFamous.join(', ')}`);
   }
@@ -198,7 +198,7 @@ function validateCharacterStory(story, characterName) {
     const regex = new RegExp(`\\b${word}\\b`, 'i');
     return regex.test(storyLower);
   });
-  
+
   if (foundOOC.length > 0) {
     errors.push(`Mengandung unsur OOC: ${foundOOC.join(', ')}`);
   }
@@ -209,7 +209,7 @@ function validateCharacterStory(story, characterName) {
     const regex = new RegExp(`\\b${word}\\b`, 'i');
     return regex.test(storyLower);
   });
-  
+
   if (foundForbidden) {
     errors.push('Mengandung kata tidak pantas/SARA');
   }
@@ -252,7 +252,7 @@ module.exports = {
       const [results] = await pool.query(query, [characterName]);
 
       console.log("Query Results:", results);
-      
+
       if (results.length === 0) {
         return interaction.reply({
           embeds: [
@@ -293,7 +293,7 @@ module.exports = {
           flags: MessageFlags.Ephemeral
         });
       }
-      
+
     } catch (error) {
       console.error("Database query error:", error);
       return interaction.reply({
@@ -337,7 +337,7 @@ module.exports = {
       console.log(`Character story auto-approved for ${characterName}`);
 
       // Log ke admin channel
-     // Log ke admin channel
+      // Log ke admin channel
       const adminChannel = interaction.client.channels.cache.get(
         config.channels.adminLogsCS
       );
@@ -349,8 +349,8 @@ module.exports = {
         // Ambil 3 baris pertama sebagai preview
         const storyLines = story.split('\n');
         const preview = storyLines.slice(0, 5).join('\n');
-        const previewText = preview.length > 300 
-          ? preview.substring(0, 297) + "..." 
+        const previewText = preview.length > 300
+          ? preview.substring(0, 297) + "..."
           : preview;
 
         const logEmbed = new EmbedBuilder()
@@ -372,13 +372,13 @@ module.exports = {
         // Kirim story lengkap sebagai file
         const { AttachmentBuilder } = require('discord.js');
         const buffer = Buffer.from(story, 'utf-8');
-        const attachment = new AttachmentBuilder(buffer, { 
-          name: `${characterName}_story.txt` 
+        const attachment = new AttachmentBuilder(buffer, {
+          name: `${characterName}_story.txt`
         });
 
-        await adminChannel.send({ 
-          embeds: [logEmbed], 
-          files: [attachment] 
+        await adminChannel.send({
+          embeds: [logEmbed],
+          files: [attachment]
         });
       }
 
@@ -387,7 +387,7 @@ module.exports = {
           new EmbedBuilder()
             .setColor(0x00FF00)
             .setTitle("Character Story Disetujui!")
-            .setDescription(`Character story untuk **${characterName}** telah disetujui dan disimpan!\n\nSelamat bermain di Valencia Roleplay!`)
+            .setDescription(`Character story untuk **${characterName}** telah disetujui dan disimpan!\n\nSelamat bermain di GTA: Valen County!`)
             .addFields({
               name: "Status",
               value: "Approved secara otomatis"

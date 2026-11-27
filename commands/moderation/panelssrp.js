@@ -27,7 +27,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setAuthor({
-        name: "Valencia Roleplay",
+        name: "GTA: Valen County",
         iconURL: "https://cdn.discordapp.com/attachments/1330494882778845301/1443922699033514034/20251128_181111.jpg",
       })
       .setDescription(
@@ -50,7 +50,7 @@ module.exports = {
       )
       .setColor("#5865F2")
       .setFooter({
-        text: "Valencia Roleplay - SSRP Screenshot Generator",
+        text: "GTA: Valen County - SSRP Screenshot Generator",
         iconURL: "https://cdn.discordapp.com/attachments/1330494882778845301/1443922699033514034/20251128_181111.jpg",
       })
       .setTimestamp();

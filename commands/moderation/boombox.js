@@ -1,19 +1,51 @@
 // ============================================
 // FILE: commands/moderation/urlbb.js
+// Versi yt-dlp (yt-dlp & ffmpeg disiapkan otomatis oleh index.js)
 // ============================================
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { execFile } = require("child_process");
 const axios = require("axios");
 const fs = require("fs");
 const path = require("path");
 const FormData = require("form-data");
 
-// Load config
+// Config (semua opsional, path di-set otomatis oleh index.js)
+//   ytdlp_path    : path binary yt-dlp, default ./bin/yt-dlp
+//   ffmpeg_path   : path binary ffmpeg, default ./bin/ffmpeg
+//   ytdlp_cookies : path file cookies.txt (video age-restricted / bot check)
 const config = require("../../config.json");
-const RAPIDAPI_KEY = config.rapidapi_key;
-if (!RAPIDAPI_KEY) throw new Error("RAPIDAPI_KEY missing in config.json");
+
+const IS_WIN = process.platform === "win32";
+const BIN_DIR = path.join(__dirname, "../../bin");
+const YTDLP_PATH = config.ytdlp_path || path.join(BIN_DIR, IS_WIN ? "yt-dlp.exe" : "yt-dlp");
+const FFMPEG_LOCAL = config.ffmpeg_path || path.join(BIN_DIR, IS_WIN ? "ffmpeg.exe" : "ffmpeg");
+const YTDLP_COOKIES = config.ytdlp_cookies || null;
+
+const MAX_DURATION_SEC = 600; // maksimal 10 menit
+const MAX_FILESIZE = "40M";
 
 const TEMP_DIR = path.join(__dirname, "../../temp");
 if (!fs.existsSync(TEMP_DIR)) fs.mkdirSync(TEMP_DIR, { recursive: true });
+
+// ----------------------
+// Tools (disiapkan index.js)
+// ----------------------
+
+let toolsReady = false;
+if (global.__mediaToolsPromise) {
+  global.__mediaToolsPromise.then(() => (toolsReady = true)).catch(() => { });
+}
+
+// Menunggu index.js selesai menyiapkan yt-dlp & ffmpeg.
+// Return: { ffmpegPath } (null = pakai ffmpeg bawaan sistem)
+async function getTools() {
+  if (global.__mediaToolsPromise) return global.__mediaToolsPromise;
+  return { ffmpegPath: fs.existsSync(FFMPEG_LOCAL) ? FFMPEG_LOCAL : null };
+}
+
+// ----------------------
+// Command
+// ----------------------
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -24,74 +56,89 @@ module.exports = {
     ),
 
   async execute(interaction) {
-    const inputUrl = interaction.options.getString("url");
+    const inputUrl = interaction.options.getString("url").trim();
 
-    // Detect platform
+    // Validasi URL + deteksi platform
+    let parsed;
+    try {
+      parsed = new URL(inputUrl);
+    } catch {
+      parsed = null;
+    }
+
     let platform = null;
-    if (inputUrl.includes("youtube.com") || inputUrl.includes("youtu.be")) {
-      platform = "youtube";
-    } else if (inputUrl.includes("spotify.com")) {
-      platform = "spotify";
-    } else if (inputUrl.includes("tiktok.com")) {
-      platform = "tiktok";
-    } else {
+    if (parsed && ["http:", "https:"].includes(parsed.protocol)) {
+      const host = parsed.hostname.toLowerCase();
+      if (host.endsWith("youtube.com") || host === "youtu.be") platform = "youtube";
+      else if (host.endsWith("spotify.com")) platform = "spotify";
+      else if (host.endsWith("tiktok.com")) platform = "tiktok";
+    }
+
+    if (!platform) {
       return interaction.reply({
         embeds: [
           new EmbedBuilder()
             .setColor(0xff0000)
-            .setDescription("URL tidak valid. Gunakan YouTube, Spotify, atau TikTok URL.")
-        ], ephemeral: true
+            .setDescription("URL tidak valid. Gunakan YouTube, Spotify, atau TikTok URL."),
+        ],
+        ephemeral: true,
+      });
+    }
+
+    if (platform === "spotify" && !parsed.pathname.includes("/track/")) {
+      return interaction.reply({
+        embeds: [
+          new EmbedBuilder()
+            .setColor(0xff0000)
+            .setDescription("Untuk Spotify hanya link **track** yang didukung (bukan album/playlist)."),
+        ],
+        ephemeral: true,
       });
     }
 
     await interaction.deferReply();
     const timestamp = Date.now();
-    const tempFile = path.join(TEMP_DIR, `audio_${timestamp}.mp3`);
+    const filePrefix = `audio_${timestamp}`;
+    const tempFile = path.join(TEMP_DIR, `${filePrefix}.mp3`);
 
     try {
-      let downloadUrl, title, thumbnail, sourceUrl;
+      // Pastikan yt-dlp & ffmpeg sudah siap (hanya menunggu kalau bot baru start)
+      if (!toolsReady) {
+        await interaction.editReply({
+          embeds: [
+            new EmbedBuilder()
+              .setColor("#FFA500")
+              .setTitle("Menyiapkan yt-dlp & ffmpeg...")
+              .setDescription("Bot baru saja start, mohon tunggu sebentar.")
+              .setTimestamp(),
+          ],
+        });
+      }
+      const { ffmpegPath } = await getTools();
 
-      // Step 1: Get download link based on platform
-      const embed1 = new EmbedBuilder()
-        .setColor("#FF0000")
-        .setTitle(`Step 1/3: Getting ${platform.toUpperCase()} download link...`)
-        .setTimestamp();
-      await interaction.editReply({ embeds: [embed1] });
+      // Step 1: Download + convert ke mp3
+      await interaction.editReply({
+        embeds: [
+          new EmbedBuilder()
+            .setColor("#FFA500")
+            .setTitle("Step 1/2: Downloading audio...")
+            .setDescription(`Platform: **${platform.toUpperCase()}**`)
+            .setTimestamp(),
+        ],
+      });
 
-      if (platform === "youtube") {
-        const result = await getYouTubeAudio(inputUrl, RAPIDAPI_KEY);
-        downloadUrl = result.downloadUrl;
-        title = result.title;
-        thumbnail = result.thumbnail;
-        sourceUrl = result.sourceUrl;
-      } else if (platform === "spotify") {
-        const result = await getSpotifyAudio(inputUrl, RAPIDAPI_KEY);
-        downloadUrl = result.downloadUrl;
-        title = result.title;
-        thumbnail = result.thumbnail;
-        sourceUrl = result.sourceUrl;
-      } else if (platform === "tiktok") {
-        const result = await getTikTokAudio(inputUrl, RAPIDAPI_KEY);
-        downloadUrl = result.downloadUrl;
-        title = result.title;
-        thumbnail = result.thumbnail;
-        sourceUrl = result.sourceUrl;
+      let target = inputUrl;
+      let spotifyInfo = null;
+
+      if (platform === "spotify") {
+        // Spotify tidak didukung yt-dlp (DRM), jadi cari lagunya di YouTube
+        spotifyInfo = await getSpotifyInfo(inputUrl);
+        target = `ytsearch1:${spotifyInfo.artist ? spotifyInfo.artist + " - " : ""}${spotifyInfo.title}`;
+        console.log("[URLBB] Spotify -> search:", target);
       }
 
-      console.log(`[URLBB] ${platform} Download URL:`, downloadUrl);
-      console.log(`[URLBB] ${platform} Title:`, title);
+      const info = await downloadAudio(target, filePrefix, ffmpegPath);
 
-      // Step 2: Download audio file
-      const embed2 = new EmbedBuilder()
-        .setColor("#FFA500")
-        .setTitle("Step 2/3: Downloading audio...")
-        .setDescription(`**Title:** ${title}`)
-        .setTimestamp();
-      await interaction.editReply({ embeds: [embed2] });
-
-      await downloadFile(downloadUrl, tempFile);
-
-      // Verify file
       if (!fs.existsSync(tempFile) || fs.statSync(tempFile).size === 0) {
         throw new Error("File audio kosong atau gagal didownload");
       }
@@ -99,15 +146,28 @@ module.exports = {
       const fileSize = fs.statSync(tempFile).size;
       console.log("[URLBB] Audio file size:", fileSize, "bytes");
 
-      // Step 3: Upload to file host
-      const embed3 = new EmbedBuilder()
-        .setColor("#FFA500")
-        .setTitle("Step 3/3: Uploading audio...")
-        .setDescription("Uploading to file hosting service...")
-        .setTimestamp();
-      await interaction.editReply({ embeds: [embed3] });
+      let title = info.title || "Audio";
+      let thumbnail = info.thumbnail || null;
+      let sourceUrl = info.webpage_url || inputUrl;
 
-      let uploadUrl = await uploadFallback(tempFile);
+      if (spotifyInfo) {
+        title = spotifyInfo.artist ? `${spotifyInfo.artist} - ${spotifyInfo.title}` : spotifyInfo.title;
+        thumbnail = spotifyInfo.image || thumbnail;
+        sourceUrl = inputUrl;
+      }
+
+      // Step 2: Upload
+      await interaction.editReply({
+        embeds: [
+          new EmbedBuilder()
+            .setColor("#FFA500")
+            .setTitle("Step 2/2: Uploading audio...")
+            .setDescription(`**Title:** ${title.substring(0, 200)}`)
+            .setTimestamp(),
+        ],
+      });
+
+      const uploadUrl = await uploadFallback(tempFile);
       if (!uploadUrl) throw new Error("Upload gagal ke semua service");
 
       const embedSuccess = new EmbedBuilder()
@@ -125,227 +185,168 @@ module.exports = {
           },
           { name: "How to Use in SAMP", value: "```/setbb > custom url [paste URL above]```", inline: false }
         )
-        .setThumbnail(thumbnail)
-        .setFooter({ text: "Valencia Roleplay • Fully Automated" })
+        .setFooter({ text: "GTA: Valen County" })
         .setTimestamp();
 
-      await interaction.editReply({ embeds: [embedSuccess] });
-      //await interaction.followUp({ content: `**Audio URL for SAMP:**\n${uploadUrl}` });
+      if (thumbnail) embedSuccess.setThumbnail(thumbnail);
 
-      // Cleanup
-      if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile);
+      await interaction.editReply({ embeds: [embedSuccess] });
     } catch (err) {
       console.error("[URLBB Error]", err);
-      if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile);
-
-      let errorMsg = err.message;
-      if (err.response?.status === 404) {
-        errorMsg = "Content tidak ditemukan atau tidak dapat diakses.";
-      } else if (err.response?.status === 429) {
-        errorMsg = "Rate limit exceeded. Coba lagi dalam beberapa menit.";
-      } else if (err.response?.status === 403) {
-        errorMsg = "API key tidak valid.";
-      } else if (err.response?.status === 400) {
-        errorMsg = "URL tidak valid atau content tidak didukung.";
-      }
 
       await interaction.editReply({
         embeds: [
           new EmbedBuilder()
-            .setColor(0xFF0000)
+            .setColor(0xff0000)
             .setTitle("Gagal Mendapatkan Audio URL")
-            .setDescription(`Terjadi kesalahan: ${errorMsg}\n\n**Kemungkinan penyebab:**\n- Content age-restricted, private, atau region-locked\n- API quota habis\n- Format tidak didukung`),
+            .setDescription(
+              `Terjadi kesalahan: ${String(err.message).substring(0, 500)}\n\n**Kemungkinan penyebab:**\n- Content age-restricted, private, atau region-locked\n- Durasi lebih dari ${MAX_DURATION_SEC / 60} menit atau file terlalu besar\n- yt-dlp / ffmpeg gagal diunduh saat bot start (cek log konsol)`
+            ),
         ],
       });
+    } finally {
+      cleanupTemp(filePrefix);
     }
   },
 };
 
 // ----------------------
-// Platform-specific Functions
+// yt-dlp
 // ----------------------
 
-async function getYouTubeAudio(url, apiKey) {
-  try {
-    const videoId = extractVideoId(url);
-    if (!videoId) {
-      throw new Error("Tidak dapat mengekstrak Video ID dari URL");
-    }
-
-    console.log("[URLBB] Video ID:", videoId);
-
-    const response = await axios.get(
-      "https://yt-search-and-download-mp3.p.rapidapi.com/mp3",
-      {
-        params: { url: url },
-        headers: {
-          "x-rapidapi-key": apiKey,
-          "x-rapidapi-host": "yt-search-and-download-mp3.p.rapidapi.com",
-        },
-        timeout: 120000,
+function runYtDlp(args) {
+  return new Promise((resolve, reject) => {
+    execFile(
+      YTDLP_PATH,
+      args,
+      { timeout: 5 * 60 * 1000, maxBuffer: 20 * 1024 * 1024 },
+      (error, stdout, stderr) => {
+        if (error) {
+          if (error.code === "ENOENT") {
+            return reject(new Error(`yt-dlp tidak ditemukan (path: ${YTDLP_PATH})`));
+          }
+          const lastLine = String(stderr || error.message).trim().split("\n").pop();
+          return reject(new Error(lastLine));
+        }
+        resolve(stdout);
       }
     );
+  });
+}
 
-    console.log("[URLBB] YouTube API Response:", JSON.stringify(response.data));
+async function downloadAudio(target, filePrefix, ffmpegPath) {
+  const args = [
+    "-f", "bestaudio/best",
+    "-x",
+    "--audio-format", "mp3",
+    "--audio-quality", "5",
+    "--js-runtimes", `node:${process.execPath}`,
+    "--remote-components", "ejs:github",
+    "--no-playlist",
+    "--no-warnings",
+    "--max-filesize", MAX_FILESIZE,
+    "--match-filter", `duration<=${MAX_DURATION_SEC}`,
+    "--print-json",
+    "-o", path.join(TEMP_DIR, `${filePrefix}.%(ext)s`),
+  ];
 
-    if (!response.data) {
-      throw new Error("Tidak ada response dari API");
-    }
+  if (ffmpegPath) args.push("--ffmpeg-location", ffmpegPath);
 
-    const data = response.data;
-    const downloadUrl = data.download || data.downloadUrl || data.url || data.link;
-    const title = data.title || data.name || videoId;
-    const thumbnail = data.thumbnail || data.thumb || null;
+  const defaultCookies = path.join(__dirname, "../../cookies.txt");
+  const cookiePath = YTDLP_COOKIES || (fs.existsSync(defaultCookies) ? defaultCookies : null);
+  if (cookiePath && fs.existsSync(cookiePath)) {
+    args.push("--cookies", cookiePath);
+  }
 
-    if (!downloadUrl) {
-      throw new Error("Download URL tidak ditemukan");
-    }
+  args.push(target);
 
-    return {
-      downloadUrl,
-      title,
-      thumbnail,
-      sourceUrl: `https://youtube.com/watch?v=${videoId}`
-    };
-  } catch (err) {
-    console.error("[URLBB] YouTube error:", err.message);
-    throw new Error("Gagal mendapatkan audio dari YouTube: " + err.message);
+  console.log("[URLBB] yt-dlp target:", target);
+  const stdout = await runYtDlp(args);
+
+  // --print-json mencetak satu baris JSON per video; ambil yang terakhir
+  const lines = stdout.trim().split("\n").filter(Boolean);
+  if (!lines.length) {
+    throw new Error("Tidak ada hasil (kemungkinan durasi terlalu panjang atau file terlalu besar)");
+  }
+
+  try {
+    return JSON.parse(lines[lines.length - 1]);
+  } catch {
+    return {};
   }
 }
 
-async function getSpotifyAudio(url, apiKey) {
-  try {
-    const response = await axios.get(
-      "https://spotify-downloader9.p.rapidapi.com/downloadSong",
-      {
-        params: { songId: url },
-        headers: {
-          "x-rapidapi-key": apiKey,
-          "x-rapidapi-host": "spotify-downloader9.p.rapidapi.com",
-        },
-        timeout: 120000,
-      }
-    );
+// ----------------------
+// Spotify (ambil judul + artis, lalu dicari di YouTube)
+// ----------------------
 
-    console.log("[URLBB] Spotify API Response:", JSON.stringify(response.data));
-
-    const data = response.data;
-    const downloadUrl = data.data?.downloadLink || data.downloadLink || data.url || data.link;
-    const title = data.data?.title || data.title || data.data?.name || "Spotify Track";
-    const thumbnail = data.data?.image || data.image || data.thumbnail || data.data?.cover || null;
-
-    if (!downloadUrl) {
-      throw new Error("Download URL tidak ditemukan dari Spotify");
-    }
-
-    return {
-      downloadUrl,
-      title,
-      thumbnail,
-      sourceUrl: url
-    };
-  } catch (err) {
-    console.error("[URLBB] Spotify error:", err.message);
-    throw new Error("Gagal mendapatkan audio dari Spotify: " + err.message);
-  }
+function decodeHtml(str) {
+  return String(str || "")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/&#x27;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .trim();
 }
 
-async function getTikTokAudio(url, apiKey) {
+async function getSpotifyInfo(url) {
+  const cleanUrl = url.split("?")[0];
+  let title = null;
+  let artist = null;
+  let image = null;
+
   try {
-    const response = await axios.get(
-      "https://tiktok-downloader-download-tiktok-videos-without-watermark.p.rapidapi.com/rich_response/index",
-      {
-        params: { url: url },
-        headers: {
-          "x-rapidapi-key": apiKey,
-          "x-rapidapi-host": "tiktok-downloader-download-tiktok-videos-without-watermark.p.rapidapi.com",
-        },
-        timeout: 120000,
-      }
-    );
+    const res = await axios.get(cleanUrl, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        "Accept-Language": "en-US,en;q=0.9",
+      },
+      timeout: 30000,
+    });
+    const html = String(res.data);
 
-    console.log("[URLBB] TikTok API Response:", JSON.stringify(response.data));
+    title = decodeHtml((html.match(/<meta property="og:title" content="([^"]*)"/i) || [])[1]);
+    const desc = decodeHtml((html.match(/<meta property="og:description" content="([^"]*)"/i) || [])[1]);
+    image = (html.match(/<meta property="og:image" content="([^"]*)"/i) || [])[1] || null;
 
-    const data = response.data;
-
-    // TikTok API mengembalikan array, ambil element pertama
-    let downloadUrl = data.music;
-    let title = data.description || "TikTok Audio";
-    let thumbnail = data.cover;
-
-    // Pastikan kita ekstrak string dari array
-    if (Array.isArray(downloadUrl)) downloadUrl = downloadUrl[0];
-    if (Array.isArray(title)) title = title[0];
-    if (Array.isArray(thumbnail)) thumbnail = thumbnail[0];
-
-    // Fallback jika title kosong
-    if (!title || title === "") {
-      title = `TikTok Audio by ${Array.isArray(data.author) ? data.author[0] : data.author || "Unknown"}`;
-    }
-
-    if (!downloadUrl) {
-      throw new Error("Download URL tidak ditemukan dari TikTok");
-    }
-
-    return {
-      downloadUrl,
-      title,
-      thumbnail,
-      sourceUrl: url
-    };
+    // og:description biasanya: "Artis · Judul · Song · 2020"
+    if (desc && desc.includes("·")) artist = desc.split("·")[0].trim();
   } catch (err) {
-    console.error("[URLBB] TikTok error:", err.message);
-    throw new Error("Gagal mendapatkan audio dari TikTok: " + err.message);
+    console.error("[URLBB] Spotify page error:", err.message);
   }
+
+  // Fallback ke oEmbed kalau halaman gagal dibaca
+  if (!title) {
+    try {
+      const res = await axios.get("https://open.spotify.com/oembed", {
+        params: { url: cleanUrl },
+        timeout: 30000,
+      });
+      title = res.data?.title;
+      image = image || res.data?.thumbnail_url || null;
+    } catch (err) {
+      console.error("[URLBB] Spotify oEmbed error:", err.message);
+    }
+  }
+
+  if (!title) throw new Error("Gagal membaca info lagu dari Spotify");
+
+  return { title, artist, image };
 }
 
 // ----------------------
 // Helper Functions
 // ----------------------
 
-function extractVideoId(url) {
-  const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
-    /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
-    /youtube\.com\/v\/([a-zA-Z0-9_-]{11})/
-  ];
-
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match && match[1]) {
-      return match[1];
-    }
-  }
-
-  return null;
-}
-
-async function downloadFile(url, outputPath) {
+function cleanupTemp(filePrefix) {
   try {
-    console.log("[URLBB] Downloading from:", url);
-
-    const response = await axios.get(url, {
-      responseType: "stream",
-      timeout: 180000, // 3 minutes
-      maxRedirects: 5,
-    });
-
-    const writer = fs.createWriteStream(outputPath);
-    response.data.pipe(writer);
-
-    return new Promise((resolve, reject) => {
-      writer.on("finish", () => {
-        console.log("[URLBB] File downloaded successfully");
-        resolve(outputPath);
-      });
-      writer.on("error", (err) => {
-        console.error("[URLBB] Download write error:", err);
-        reject(err);
-      });
-    });
+    for (const f of fs.readdirSync(TEMP_DIR)) {
+      if (f.startsWith(filePrefix)) fs.unlinkSync(path.join(TEMP_DIR, f));
+    }
   } catch (err) {
-    console.error("[URLBB] Download file error:", err.message);
-    throw new Error("Gagal download file: " + err.message);
+    console.error("[URLBB] Cleanup error:", err.message);
   }
 }
 
@@ -364,7 +365,7 @@ async function uploadFallback(filePath) {
         const res = await axios.post("https://top4top.io/index.php", form, {
           headers: {
             ...form.getHeaders(),
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
           },
           timeout: 180000,
           maxBodyLength: Infinity,
@@ -373,15 +374,12 @@ async function uploadFallback(filePath) {
 
         console.log("[URLBB] Top4Top response length:", res.data.length);
 
-        // Extract URL dari HTML response
         const urlMatch = res.data.match(/https?:\/\/[a-z0-9]+\.top4top\.io\/[^\s"'<>]+/i);
         if (urlMatch && urlMatch[0]) {
-          const url = urlMatch[0];
-          console.log("[URLBB] Top4Top success:", url);
-          return url;
+          console.log("[URLBB] Top4Top success:", urlMatch[0]);
+          return urlMatch[0];
         }
 
-        // Alternatif pattern
         const altMatch = res.data.match(/https?:\/\/top4top\.io\/downloadf-[^\s"'<>]+/i);
         if (altMatch && altMatch[0]) {
           console.log("[URLBB] Top4Top success (alt):", altMatch[0]);

@@ -4,57 +4,72 @@ const {
   ButtonBuilder,
   ButtonStyle,
   EmbedBuilder,
+  PermissionFlagsBits,
+  MessageFlags,
 } = require("discord.js");
 const config = require("../../config.json");
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("support")
-    .setDescription("Displays the support panel for players"),
+    .setDescription("Menampilkan panel support untuk player (Admin Only)")
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+
   async execute(interaction) {
-    if (!interaction.member.roles.cache.has(config.roles.adminRole)) {
+    if (!interaction.inGuild()) return;
+
+    if (!interaction.member?.roles?.cache?.has(config.roles.adminRole)) {
       return interaction.reply({
         embeds: [
           new EmbedBuilder()
-            .setColor(0xFF0000)
+            .setColor(0xff0000)
             .setTitle("Akses Ditolak")
-            .setDescription("Anda tidak memiliki izin untuk mengakses fitur ini!")
+            .setDescription("Anda tidak memiliki izin untuk mengakses fitur ini!"),
         ],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
+
     const embed = new EmbedBuilder()
-      .setTitle("Valencia Support Panel")
-      .setDescription(
-        "**InGame Supports**\n" +
-          "Harap Gunakan Official Ticket Tool ini dengan sebaik baiknya."
-      )
-      .setColor("#0D6EFD")
-      .addFields({
-          name: "Important Notes",  // TAMBAHKAN INI
-          value:
-            "**🗑 Ucp Delete:**\n[-] Harap Konfirmasikan kembali bahwa ketika ucp sudah di delete, tidak dapat di Recover kembali.\n\n" +
-            "**🗑 Character Delete:**\n[-] Harap Konfirmasikan kembali bahwa ketika Character sudah di delete, tidak dapat di Recover kembali. ",
-          inline: false,
+      .setAuthor({
+        name: "GTA: Valen County",
       })
+      .setTitle("Support Panel GTA: Valen County")
+      .setColor("#5865F2") // Warna biru/blurple kayak di gambar
+      .setDescription(
+        "Selamat datang di **Official Support Panel** GTA: Valen County.\n" +
+        "Panel ini akan membantu Anda mengelola penghapusan akun dan karakter dengan mudah.\n\n" +
+        "Gunakan tombol di bawah untuk mengakses fitur yang tersedia.\n\n" +
+        "### 🗑️ UCP DELETE\n" +
+        "Fitur ini memungkinkan Anda untuk mengajukan penghapusan akun User Control Panel (UCP) secara permanen. Pastikan Anda sudah yakin karena akun yang dihapus tidak dapat di-recover kembali.\n\n" +
+        "### 🧑‍🎤 CHARACTER DELETE\n" +
+        "Gunakan fitur ini untuk menghapus karakter yang terhubung dengan akun UCP Anda secara permanen. Seluruh harta, level, dan data di dalam karakter tersebut akan hilang selamanya."
+      )
       .setFooter({
-        text: "Valencia Roleplay - Still High",
-        iconURL:
-          "https://cdn.discordapp.com/attachments/1330494882950676579/1444183980994986117/20251128_181111.jpg?ex=692bc8a4&is=692a7724&hm=845e78348ccf3761a0aac224cf4061752c697f93d5d61b0f3f197ca11b4f859d&",
+        text: "GTA: Valen County",
+        iconURL: "https://pngup.com/pUoG/file_00000000ec8482079842d776c3604f13.png",
       })
       .setTimestamp();
 
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId("UcpDelete")
-        .setLabel("🗑 Ucp Delete")
+        .setLabel("UCP Delete")
+        .setEmoji("🗑️")
         .setStyle(ButtonStyle.Danger),
       new ButtonBuilder()
         .setCustomId("CharacterDelete")
-        .setLabel("🗑 Character Delete")
+        .setLabel("Character Delete")
+        .setEmoji("🧑‍🎤")
         .setStyle(ButtonStyle.Danger)
     );
 
-    await interaction.reply({ embeds: [embed], components: [row] });
+    // Kirim ke channel biar bersih tanpa embel-embel command di atasnya
+    await interaction.channel.send({ embeds: [embed], components: [row] });
+
+    return interaction.reply({
+      content: "Support Panel berhasil dipasang!",
+      flags: MessageFlags.Ephemeral,
+    });
   },
 };

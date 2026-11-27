@@ -45,7 +45,7 @@ module.exports = {
             "> Bunga bank 20% setiap paycheck",
         }
       )
-      .setFooter({ text: "Valencia Roleplay — VIP Info" })
+      .setFooter({ text: "GTA: Valen County — VIP Info" })
       .setTimestamp();
 
     await interaction.reply({

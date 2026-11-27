@@ -44,7 +44,7 @@ module.exports = {
   async execute(interaction) {
     // Check admin role
     if (!interaction.member.roles.cache.has(config.roles.adminRole)) {
-     return interaction.reply({
+      return interaction.reply({
         embeds: [
           new EmbedBuilder()
             .setColor(0xFF0000)
@@ -62,7 +62,7 @@ module.exports = {
 
     // Check if at least one button is enabled
     if (!showDonate && !showReport && !showUnbanned) {
-       return interaction.reply({
+      return interaction.reply({
         embeds: [
           new EmbedBuilder()
             .setColor(0xFF0000)
@@ -76,11 +76,11 @@ module.exports = {
     // Create embed
     const embed = new EmbedBuilder()
       .setColor("#5865F2")
-      .setTitle("Valencia Roleplay")
+      .setTitle("GTA: Valen County")
       .setDescription(
         "**Valencia Support Ticket**\n\n" +
         "Gunakan tiket sesuai fungsinya. Penyalahgunaan tiket tidak akan ditoleransi.\n\n" +
-       	(showDonate ? "• **Donasi** — Pengajuan donasi.\n" : "") +
+        (showDonate ? "• **Donasi** — Pengajuan donasi.\n" : "") +
         (showReport ? "• **Report Player** — Pelaporan pelanggaran pemain.\n" : "") +
         (showUnbanned ? "• **Unban Request** — Permohonan peninjauan banned.\n" : "")
 

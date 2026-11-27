@@ -32,10 +32,10 @@ module.exports = {
         .setTitle("Character Story rejected")
         .setDescription(
           `Character story Anda dengan nama **${request.characterName}** telah ditolak.\n` +
-            `**Alasan Penolakan:**\n${reason}`
+          `**Alasan Penolakan:**\n${reason}`
         )
         .setTimestamp()
-        .setFooter({ text: "Valencia Roleplay - Still High" });
+        .setFooter({ text: "GTA: Valen County - Still High" });
 
       await user.send({ embeds: [embed] }).catch(() => {
         console.error("Gagal mengirim DM ke pengguna.");
@@ -50,8 +50,8 @@ module.exports = {
       .setTitle("Character Story rejected")
       .setDescription(
         `Character story untuk character **${request.characterName}** telah ditolak oleh admin.\n` +
-          `Diajukan oleh: <@${request.DiscordID}>\n` +
-          `**Alasan Penolakan:**\n${reason}`
+        `Diajukan oleh: <@${request.DiscordID}>\n` +
+        `**Alasan Penolakan:**\n${reason}`
       )
       .setTimestamp()
       .setFooter({

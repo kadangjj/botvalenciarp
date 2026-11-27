@@ -27,8 +27,8 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setAuthor({
-        name: "Valencia Roleplay",
-        iconURL: "https://cdn.discordapp.com/attachments/1330494882778845301/1443922699033514034/20251128_181111.jpg?ex=692ad54e&is=692983ce&hm=53bb27e9c56bcb51e1fcf74d246d3f9aab58bd59f86902c557608c63df55284f&"
+        name: "GTA: Valen County",
+        iconURL: "https://pngup.com/pUoG/file_00000000ec8482079842d776c3604f13.png"
       })
       .setDescription(
         "## Character Story Panel\n\n" +
@@ -45,12 +45,12 @@ module.exports = {
         "### ⚠️ **Penting**\n\n" +
         "• Pastikan nama karakter yang diinput **benar dan milik Anda**\n" +
         "• Story akan **divalidasi otomatis** oleh sistem\n" +
-        "• Jika ditolak, Anda bisa **mengajukan ulang**\n\n" 
-          )
+        "• Jika ditolak, Anda bisa **mengajukan ulang**\n\n"
+      )
       .setColor("#5865F2")
       .setFooter({
-        text: "Character story Anda otomatis divalidasi oleh sistem Valencia Roleplay",
-        iconURL: "https://cdn.discordapp.com/attachments/1330494882778845301/1443922699033514034/20251128_181111.jpg?ex=692ad54e&is=692983ce&hm=53bb27e9c56bcb51e1fcf74d246d3f9aab58bd59f86902c557608c63df55284f&",
+        text: "Character story Anda otomatis divalidasi oleh sistem GTA: Valen County",
+        iconURL: "https://pngup.com/pUoG/file_00000000ec8482079842d776c3604f13.png",
       })
       .setTimestamp();
 

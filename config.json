@@ -34,6 +34,15 @@
     "leaderboard": "1444105165601771521",
     "updateLogs": "1332004981112307712"
   },
+  "boombox": {
+    "mode": "local",
+    "port": 7779,
+    "publicUrl": "http://34.142.232.231:7779",
+    "maxDurationSec": 600,
+    "maxFilesize": "40M",
+    "cacheTtlMinutes": 120,
+    "maxCacheFiles": 50
+  },
   "database": {
     "host": "10.148.0.7",
     "user": "u2_CpeEnbl1rr",

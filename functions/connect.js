@@ -91,7 +91,7 @@ async function checkServerStatus() {
       players: "0/0",
       language: "N/A",
       gamemode: "N/A",
-      hostname: "Valencia Roleplay",
+      hostname: "GTA: Valen County",
     };
   }
 
@@ -101,7 +101,7 @@ async function checkServerStatus() {
       players: `${data.players}/${data.maxPlayers}`,
       language: data.language || "Indonesian",
       gamemode: data.gamemode || "Roleplay",
-      hostname: data.hostname || "Valencia Roleplay",
+      hostname: data.hostname || "GTA: Valen County",
     };
   }
 
@@ -110,7 +110,7 @@ async function checkServerStatus() {
     players: `${data.players}/${data.maxPlayers}`,
     language: data.language || "Indonesian",
     gamemode: data.gamemode || "Roleplay",
-    hostname: data.hostname || "Valencia Roleplay",
+    hostname: data.hostname || "GTA: Valen County",
   };
 }
 
@@ -128,34 +128,34 @@ async function updateEmbed(client) {
         serverData.status === "🟢 ONLINE"
           ? 0x00ff00
           : serverData.status === "🟡 MAINTENANCE"
-          ? 0xffff00
-          : 0xff0000
+            ? 0xffff00
+            : 0xff0000
       )
-      .setTitle("Valencia Roleplay Server Status")
-      .setURL("https://valenciaroleplay.id")
+      .setTitle("GTA: Valen County Server Status")
+      .setURL("https://valenciaroleplay.my.id")
       .addFields(
-        { name: "> STATUS",  value: `\`\`\`${serverData.status}\`\`\``, inline: true },
+        { name: "> STATUS", value: `\`\`\`${serverData.status}\`\`\``, inline: true },
         { name: "> PLAYERS", value: `\`\`\`${serverData.players}\`\`\``, inline: true },
         { name: "\u200B", value: "\u200B", inline: true },
-        { name: "> CONNECT",  value: `\`\`\`${SERVER_IP}:${SERVER_PORT}\`\`\``, inline: false },
+        { name: "> CONNECT", value: `\`\`\`${SERVER_IP}:${SERVER_PORT}\`\`\``, inline: false },
         { name: "> LANGUAGE", value: `\`\`\`${serverData.language}\`\`\``, inline: true },
         { name: "> GAMEMODE", value: `\`\`\`${serverData.gamemode}\`\`\``, inline: true }
       )
       .setThumbnail(
-        "https://cdn.discordapp.com/attachments/1330494882950676579/1444183980994986117/20251128_181111.jpg"
+        "https://pngup.com/y2jI/Gemini_Generated_Image_ofzvxeofzvxeofzv.jpg"
       )
       .setImage(
-        "https://cdn.discordapp.com/attachments/1330494882950676579/1444183980994986117/20251128_181111.jpg"
+        "https://pngup.com/y2jI/Gemini_Generated_Image_ofzvxeofzvxeofzv.jpg"
       )
       .setFooter({
         text: `Last Update: ${new Date().toLocaleString("id-ID", {
+          timeZone: "Asia/Jakarta",
           day: "2-digit", month: "2-digit", year: "numeric",
           hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
         })} WIB`,
         iconURL:
-          "https://cdn.discordapp.com/attachments/1330494882950676579/1444183980994986117/20251128_181111.jpg",
-      })
-      .setTimestamp();
+          "https://pngup.com/pUoG/file_00000000ec8482079842d776c3604f13.png",
+      });
 
     const channel = await client.channels.fetch(CHANNEL_ID);
 

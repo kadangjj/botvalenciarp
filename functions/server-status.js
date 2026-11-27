@@ -63,14 +63,14 @@ async function logStatusChange(client, status) {
       status === "online"
         ? "#00FF00"
         : status === "offline"
-        ? "#FF0000"
-        : "#FFFF00"
+          ? "#FF0000"
+          : "#FFFF00"
     )
     .setTitle("**ANNOUNCEMENT**")
     .setDescription(getStatusDescription(status))
     .setThumbnail(config.server.logo) // Menggunakan logo dari config.json
     .setTimestamp()
-    .setFooter({ text: "Valencia Roleplay | Still High" }); // Footer dari config.json
+    .setFooter({ text: "GTA: Valen County | Still High" }); // Footer dari config.json
 
   const channel = await client.channels.fetch(config.channels.serverstatus);
   if (channel) await channel.send({ embeds: [embed] });

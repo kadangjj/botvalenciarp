@@ -24,7 +24,7 @@ async function sendVerificationCode(recipientEmail, data) {
 
   const mailOptions = {
     from: {
-      name: 'Valencia Roleplay',
+      name: 'GTA: Valen County',
       address: config.email.user
     },
     to: recipientEmail,
@@ -89,7 +89,7 @@ async function sendVerificationCode(recipientEmail, data) {
                 <tr>
                   <td style="padding: 24px 40px; background-color: #fafafa; border-top: 1px solid #f0f0f0; text-align: center;">
                     <p style="margin: 0; font-size: 12px; color: #a3a3a3;">
-                      © ${new Date().getFullYear()} Valencia Roleplay. All rights reserved.
+                      © ${new Date().getFullYear()} GTA: Valen County. All rights reserved.
                     </p>
                   </td>
                 </tr>
@@ -102,7 +102,7 @@ async function sendVerificationCode(recipientEmail, data) {
       </html>
     `,
     text: `
-Reset Password - Valencia Roleplay
+Reset Password - GTA: Valen County
 
 Kode Verifikasi: ${verificationCode}
 
@@ -112,7 +112,7 @@ Kode berlaku selama 5 menit.
 
 Jangan bagikan kode ini kepada siapapun!
 
-© ${new Date().getFullYear()} Valencia Roleplay
+© ${new Date().getFullYear()} GTA: Valen County
     `
   };
 
@@ -132,11 +132,11 @@ async function sendRegistrationEmail(recipientEmail, data) {
 
   const mailOptions = {
     from: {
-      name: 'Valencia Roleplay',
+      name: 'GTA: Valen County',
       address: config.email.user
     },
     to: recipientEmail,
-    subject: '🎉 Selamat Datang di Valencia Roleplay!',
+    subject: '🎉 Selamat Datang di GTA: Valen County!',
     html: `
       <!DOCTYPE html>
       <html>
@@ -157,7 +157,7 @@ async function sendRegistrationEmail(recipientEmail, data) {
                       <span style="font-size: 28px;">🎉</span>
                     </div>
                     <h1 style="margin: 0; font-size: 24px; font-weight: 600; color: #1a1a1a;">Selamat Datang!</h1>
-                    <p style="margin: 8px 0 0; font-size: 14px; color: #737373;">Registrasi berhasil di Valencia Roleplay</p>
+                    <p style="margin: 8px 0 0; font-size: 14px; color: #737373;">Registrasi berhasil di GTA: Valen County</p>
                   </td>
                 </tr>
 
@@ -190,7 +190,7 @@ async function sendRegistrationEmail(recipientEmail, data) {
                       <ul style="margin: 0; padding-left: 20px; font-size: 13px; color: #065f46; line-height: 1.6;">
                         <li>Login ke UCP menggunakan username dan PIN di atas</li>
                         <li>Buat karakter pertama Anda</li>
-                        <li>Mulai petualangan di Valencia Roleplay!</li>
+                        <li>Mulai petualangan di GTA: Valen County!</li>
                       </ul>
                     </div>
 
@@ -208,7 +208,7 @@ async function sendRegistrationEmail(recipientEmail, data) {
                 <tr>
                   <td style="padding: 24px 40px; background-color: #fafafa; border-top: 1px solid #f0f0f0; text-align: center;">
                     <p style="margin: 0; font-size: 12px; color: #a3a3a3;">
-                      © ${new Date().getFullYear()} Valencia Roleplay. All rights reserved.
+                      © ${new Date().getFullYear()} GTA: Valen County. All rights reserved.
                     </p>
                   </td>
                 </tr>
@@ -221,7 +221,7 @@ async function sendRegistrationEmail(recipientEmail, data) {
       </html>
     `,
     text: `
-🎉 Selamat Datang di Valencia Roleplay!
+🎉 Selamat Datang di GTA: Valen County!
 
 Halo ${ucpName}!
 Akun UCP Anda telah berhasil dibuat.
@@ -239,7 +239,7 @@ Langkah Selanjutnya:
 
 🔒 Jangan bagikan PIN kepada siapapun!
 
-© ${new Date().getFullYear()} Valencia Roleplay
+© ${new Date().getFullYear()} GTA: Valen County
     `
   };
 
@@ -256,7 +256,7 @@ Langkah Selanjutnya:
 // ===== FUNCTION 3: Send Account Info (untuk /myaccount) =====
 async function sendAccountInfo(recipientEmail, accountData) {
   const { ucpName, verifycode, characters } = accountData;
-  
+
   const charList = characters.length > 0
     ? characters.map((char, index) => `
         <tr>
@@ -269,7 +269,7 @@ async function sendAccountInfo(recipientEmail, accountData) {
 
   const mailOptions = {
     from: {
-      name: 'Valencia Roleplay',
+      name: 'GTA: Valen County',
       address: config.email.user
     },
     to: recipientEmail,
@@ -340,7 +340,7 @@ async function sendAccountInfo(recipientEmail, accountData) {
                 <tr>
                   <td style="padding: 24px 40px; background-color: #fafafa; border-top: 1px solid #f0f0f0; text-align: center;">
                     <p style="margin: 0; font-size: 12px; color: #a3a3a3;">
-                      © ${new Date().getFullYear()} Valencia Roleplay. All rights reserved.
+                      © ${new Date().getFullYear()} GTA: Valen County. All rights reserved.
                     </p>
                   </td>
                 </tr>
@@ -353,7 +353,7 @@ async function sendAccountInfo(recipientEmail, accountData) {
       </html>
     `,
     text: `
-Informasi Akun UCP - Valencia Roleplay
+Informasi Akun UCP - GTA: Valen County
 
 Username: ${ucpName}
 PIN: ${verifycode}
@@ -363,7 +363,7 @@ ${characters.length > 0 ? characters.map((char, i) => `${i + 1}. ${char}`).join(
 
 🔒 Jangan bagikan informasi ini kepada siapapun!
 
-© ${new Date().getFullYear()} Valencia Roleplay
+© ${new Date().getFullYear()} GTA: Valen County
     `
   };
 

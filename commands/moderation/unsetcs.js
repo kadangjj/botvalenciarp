@@ -110,7 +110,7 @@ module.exports = {
         )
         .setTimestamp()
         .setFooter({
-          text: "Valencia Roleplay • CS System",
+          text: "GTA: Valen County • CS System",
           iconURL: interaction.guild.iconURL(),
         });
 

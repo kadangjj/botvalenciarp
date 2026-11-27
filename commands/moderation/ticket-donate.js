@@ -39,12 +39,12 @@ module.exports = {
     const embed = new EmbedBuilder()
       .setColor("#FFD700")
       .setAuthor({
-        name: "Valencia Roleplay",
+        name: "GTA: Valen County",
         iconURL: interaction.guild.iconURL(),
       })
       .setTitle("Donation Center")
       .setDescription(
-        "Selamat datang di **Valencia Roleplay Donation Center**!\n\n" +
+        "Selamat datang di **GTA: Valen County Donation Center**!\n\n" +
         "Dukung server kami dengan melakukan donasi dan dapatkan berbagai keuntungan eksklusif.\n\n" +
         "Klik tombol **Donate** di bawah untuk memulai proses donasi.\n" +
         "Admin kami akan segera membantu kamu. 🙏\n\n" +
@@ -56,7 +56,7 @@ module.exports = {
       )
       .setThumbnail(interaction.guild.iconURL())
       .setFooter({
-        text: "Valencia Roleplay Donation Center",
+        text: "GTA: Valen County Donation Center",
         iconURL: interaction.guild.iconURL(),
       })
       .setTimestamp();

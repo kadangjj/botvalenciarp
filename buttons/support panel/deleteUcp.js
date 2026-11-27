@@ -1,141 +1,168 @@
 const {
+  EmbedBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ComponentType,
+  MessageFlags,
+} = require("discord.js");
+const {
   getUserData,
   deleteAccountByDiscordID,
 } = require("../../functions/dataFunction");
 
+const ICON_URL = "https://pngup.com/pUoG/file_00000000ec8482079842d776c3604f13.png";
+
 module.exports = {
   customId: "UcpDelete",
+
   async execute(interaction) {
-    const DiscordID = interaction.user.id;
+    const discordId = interaction.user.id;
 
     try {
-      const userData = await getUserData(DiscordID);
+      const userData = await getUserData(discordId);
 
+      // 1. Cek apakah akun UCP ada di database
       if (!userData) {
+        const notFoundEmbed = new EmbedBuilder()
+          .setAuthor({ name: "GTA: Valen County", iconURL: ICON_URL })
+          .setColor("#ED4245") // Merah modern Discord
+          .setDescription(
+            "### Akun Tidak Ditemukan\n" +
+            "Akun UCP Anda tidak terdaftar di dalam database kami. Pastikan Anda sudah melakukan registrasi terlebih dahulu."
+          )
+          .setFooter({ text: "GTA: Valen County • Support System", iconURL: ICON_URL })
+          .setTimestamp();
+
         return await interaction.reply({
-          embeds: [
-            new EmbedBuilder()
-              .setColor(0xFF0000)
-              .setDescription("❌ Akun UCP Anda tidak ditemukan di database."),
-          ],
-          ephemeral: true,
+          embeds: [notFoundEmbed],
+          flags: MessageFlags.Ephemeral,
         });
       }
 
-      // Buat confirmation embed
-      const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
-      
+      // 2. Buat Embed Konfirmasi bergaya modern
       const confirmEmbed = new EmbedBuilder()
-        .setColor("#FFA500")
-        .setTitle("KONFIRMASI PENGHAPUSAN UCP")
-        .setDescription(`Anda akan menghapus akun UCP: **${userData.ucp}**`)
-        .addFields(
-          {
-            name: "UCP Name",
-            value: userData.ucp,
-            inline: true
-          },
-          {
-            name: "WARNING",
-            value: "**THIS ACTION CANNOT BE UNDONE!**\nAll character data, progress, and items will be permanently lost!",
-            inline: false
-          }
+        .setAuthor({ name: "GTA: Valen County", iconURL: ICON_URL })
+        .setTitle("Konfirmasi Penghapusan UCP")
+        .setColor("#FEE75C") // Kuning/Amber peringatan
+        .setDescription(
+          "Anda saat ini sedang mengajukan permintaan untuk menghapus akun User Control Panel (UCP) Anda secara permanen.\n\n" +
+          "### Detail Akun\n" +
+          `> **Nama UCP:** \`${userData.ucp}\`\n` +
+          `> **Discord ID:** \`${discordId}\`\n\n` +
+          "### Peringatan Keras\n" +
+          "**TINDAKAN INI TIDAK DAPAT DIBATALKAN!**\n" +
+          "Seluruh data karakter, harta, kendaraan, dan progres yang terhubung dengan akun UCP ini akan dihapus selamanya dari database.\n\n" +
+          "*Silakan klik tombol di bawah dalam waktu **30 detik** untuk melanjutkan.*"
         )
-        .setFooter({ text: "Pastikan ini adalah keputusan yang benar" });
+        .setFooter({ text: "Pastikan ini adalah keputusan yang benar", iconURL: ICON_URL })
+        .setTimestamp();
 
-      // Buat action row dengan buttons
-      const confirmRow = new ActionRowBuilder()
-        .addComponents(
-          new ButtonBuilder()
-            .setCustomId('confirm_delete_ucp')
-            .setLabel('✅ CONFIRM')
-            .setStyle(ButtonStyle.Danger),
-          new ButtonBuilder()
-            .setCustomId('cancel_delete_ucp')
-            .setLabel('❌ CANCEL')
-            .setStyle(ButtonStyle.Secondary)
-        );
+      const confirmRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId("confirm_delete_ucp")
+          .setLabel("Ya, Hapus Permanen")
+          .setEmoji("🗑️")
+          .setStyle(ButtonStyle.Danger),
+        new ButtonBuilder()
+          .setCustomId("cancel_delete_ucp")
+          .setLabel("Batalkan")
+          .setEmoji("✖️")
+          .setStyle(ButtonStyle.Secondary)
+      );
 
-      // Kirim embed konfirmasi
-      await interaction.reply({
+      // 3. Kirim pesan & simpan instance message-nya dengan fetchReply
+      const response = await interaction.reply({
         embeds: [confirmEmbed],
         components: [confirmRow],
-        ephemeral: true
+        flags: MessageFlags.Ephemeral,
+        fetchReply: true,
       });
 
-      // Buat collector untuk menangani response
-      const filter = (i) => i.user.id === interaction.user.id;
-      const collector = interaction.channel.createMessageComponentCollector({ 
-        filter, 
-        time: 30000, // 30 detik
-        max: 1 
-      });
+      // 4. Tunggu klik tombol HANYA pada pesan konfirmasi ini (Modern & Aman)
+      try {
+        const confirmation = await response.awaitMessageComponent({
+          filter: (i) => i.user.id === interaction.user.id,
+          componentType: ComponentType.Button,
+          time: 30_000, // 30 detik
+        });
 
-      collector.on('collect', async (i) => {
-        if (i.customId === 'confirm_delete_ucp') {
-          // User konfirmasi hapus
-          const isDeleted = await deleteAccountByDiscordID(DiscordID);
+        if (confirmation.customId === "confirm_delete_ucp") {
+          const isDeleted = await deleteAccountByDiscordID(discordId);
 
           if (isDeleted) {
-            await i.update({
-              embeds: [
-                new EmbedBuilder()
-                  .setColor(0x00FF00)
-                  .setDescription(`Akun UCP **${userData.ucp}** telah berhasil dihapus permanen!`),
-              ],
+            const successEmbed = new EmbedBuilder()
+              .setColor("#57F287") // Hijau modern Discord
+              .setDescription(
+                "### Penghapusan Berhasil\n" +
+                `Akun UCP **\`${userData.ucp}\`** beserta seluruh datanya telah berhasil dihapus secara permanen dari database.`
+              )
+              .setFooter({ text: "GTA: Valen County • Support System", iconURL: ICON_URL })
+              .setTimestamp();
+
+            await confirmation.update({
+              embeds: [successEmbed],
               components: [],
-              ephemeral: true
             });
           } else {
-            await i.update({
-              embeds: [
-                new EmbedBuilder()
-                  .setColor(0xFF0000)
-                  .setDescription("Gagal menghapus akun UCP Anda. Silakan coba lagi."),
-              ],
+            const failEmbed = new EmbedBuilder()
+              .setColor("#ED4245")
+              .setDescription(
+                "### Gagal Menghapus Akun\n" +
+                "Terjadi kendala pada database saat mencoba menghapus akun UCP Anda. Silakan coba beberapa saat lagi atau hubungi Administrator."
+              )
+              .setFooter({ text: "GTA: Valen County • Support System", iconURL: ICON_URL })
+              .setTimestamp();
+
+            await confirmation.update({
+              embeds: [failEmbed],
               components: [],
-              ephemeral: true
             });
           }
-        } else if (i.customId === 'cancel_delete_ucp') {
-          // User batalkan
-          await i.update({
-            embeds: [
-              new EmbedBuilder()
-                .setColor(0xFF0000)
-                .setDescription("Penghapusan UCP dibatalkan. Data Anda tetap aman."),
-            ],
+        } else if (confirmation.customId === "cancel_delete_ucp") {
+          const cancelEmbed = new EmbedBuilder()
+            .setColor("#5865F2") // Biru Blurple
+            .setDescription(
+              "### Penghapusan Dibatalkan\n" +
+              `Proses penghapusan dibatalkan. Akun UCP **\`${userData.ucp}\`** Anda tetap aman.`
+            )
+            .setFooter({ text: "GTA: Valen County • Support System", iconURL: ICON_URL })
+            .setTimestamp();
+
+          await confirmation.update({
+            embeds: [cancelEmbed],
             components: [],
-            ephemeral: true
           });
         }
-      });
+      } catch (collectorError) {
+        // Otomatis masuk ke sini kalau 30 detik nggak diklik (Timeout)
+        const timeoutEmbed = new EmbedBuilder()
+          .setColor("#ED4245")
+          .setDescription(
+            "### Waktu Konfirmasi Habis\n" +
+            "Anda tidak memberikan respon dalam waktu 30 detik. Penghapusan UCP otomatis dibatalkan demi keamanan data Anda."
+          )
+          .setFooter({ text: "GTA: Valen County • Support System", iconURL: ICON_URL })
+          .setTimestamp();
 
-      collector.on('end', (collected) => {
-        if (collected.size === 0) {
-          // Timeout
-          interaction.editReply({
-            embeds: [
-              new EmbedBuilder()
-                .setColor(0xFF0000)
-                .setDescription("Waktu konfirmasi habis. Penghapusan UCP dibatalkan."),
-            ],
-            components: [],
-            ephemeral: true
-          }).catch(() => {});
-        }
-      });
-
+        await interaction.editReply({
+          embeds: [timeoutEmbed],
+          components: [],
+        }).catch(() => { });
+      }
     } catch (error) {
-      console.error("Error in UCP deletion:", error);
-      await interaction.reply({
-        embeds: [
-          new EmbedBuilder()
-            .setColor(0xFF0000)
-            .setDescription("Terjadi kesalahan saat memproses permintaan Anda."),
-        ],
-        ephemeral: true,
-      });
+      console.error("[ERROR] UcpDelete:", error);
+
+      const errorEmbed = new EmbedBuilder()
+        .setColor("#ED4245")
+        .setDescription("### Sistem Error\nTerjadi kesalahan internal saat memproses permintaan Anda.");
+
+      // Proteksi anti-crash kalau interaksi udah terlanjur di-reply sebelumnya
+      if (interaction.replied || interaction.deferred) {
+        await interaction.followUp({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral }).catch(() => { });
+      } else {
+        await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral }).catch(() => { });
+      }
     }
   },
 };

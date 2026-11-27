@@ -69,7 +69,7 @@ module.exports = {
         .setTitle("💰 TICKET DONASI")
         .setDescription(
           `Halo ${member}!\n\n` +
-          "Terima kasih telah ingin berdonasi untuk **Valencia Roleplay**!\n\n" +
+          "Terima kasih telah ingin berdonasi untuk **GTA: Valen County**!\n\n" +
           "**Silakan isi informasi berikut:**\n" +
           "• Nama Character In-Game\n" +
           "• Paket Donasi yang diinginkan\n" +
@@ -79,7 +79,7 @@ module.exports = {
         )
         .setTimestamp()
         .setFooter({
-          text: "Valencia Roleplay • Donation System",
+          text: "GTA: Valen County • Donation System",
           iconURL: guild.iconURL(),
         });
 

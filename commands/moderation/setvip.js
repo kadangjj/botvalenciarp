@@ -108,7 +108,7 @@ module.exports = {
         const currentTimestamp = Math.floor(Date.now() / 1000);
         vipTime = currentTimestamp + (days * 86400);
         durationType = `${days} days`;
-        
+
         // Format expiration date
         const expDate = new Date(vipTime * 1000);
         expirationDate = expDate.toLocaleString('id-ID', {
@@ -176,7 +176,7 @@ module.exports = {
           },
           {
             name: "Info",
-            value: days === 0 
+            value: days === 0
               ? `Player telah berhasil di set VIP **${vipRankName}** dengan durasi **Permanent**.`
               : `Player telah berhasil di set VIP **${vipRankName}** selama **${days} hari**.`,
             inline: false,
@@ -184,7 +184,7 @@ module.exports = {
         )
         .setTimestamp()
         .setFooter({
-          text: "Valencia Roleplay • VIP System",
+          text: "GTA: Valen County • VIP System",
           iconURL: interaction.guild.iconURL(),
         });
 
@@ -205,7 +205,7 @@ module.exports = {
               { name: "Expires", value: expirationDate, inline: true }
             )
             .setTimestamp();
-          
+
           logChannel.send({ embeds: [logEmbed] });
         }
       }
@@ -217,7 +217,7 @@ module.exports = {
           new EmbedBuilder()
             .setColor(0xFF0000)
             .setTitle("Error")
-            .setDescription(` **Error:** ${error.message}`) 
+            .setDescription(` **Error:** ${error.message}`)
         ],
       });
     }

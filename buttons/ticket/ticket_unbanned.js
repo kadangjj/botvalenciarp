@@ -28,7 +28,7 @@ module.exports = {
 
     if (existingTicket) {
       return interaction.editReply({
-         embeds: [
+        embeds: [
           new EmbedBuilder()
             .setColor(0xFF0000)
             .setDescription(`Anda sudah memiliki ticket UNBANNED yang aktif di ${existingTicket}!`),
@@ -88,7 +88,7 @@ module.exports = {
         )
         .setTimestamp()
         .setFooter({
-          text: "Valencia Roleplay • Unbanned Request",
+          text: "GTA: Valen County • Unbanned Request",
           iconURL: guild.iconURL(),
         });
 

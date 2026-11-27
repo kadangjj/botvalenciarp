@@ -58,7 +58,7 @@ module.exports = {
       if (playerRows.length === 0) {
         await conn.end();
         return interaction.editReply({
-          content: `❌ **Error:** Player \`${playerName}\` tidak ditemukan di database!`,
+          content: `**ERROR:** Player \`${playerName}\` tidak ditemukan di database!`,
         });
       }
 
@@ -75,37 +75,37 @@ module.exports = {
       // Success embed
       const embed = new EmbedBuilder()
         .setColor("#00FF00")
-        .setTitle("✅ Set Admin Level Sukses")
+        .setTitle("Set Admin Level Sukses")
         .addFields(
           {
-            name: "👤 Player Name",
+            name: "Player Name",
             value: `\`${playerName}\``,
             inline: true,
           },
           {
-            name: "📋 Status",
+            name: "Status",
             value: "**OFFLINE**",
             inline: true,
           },
           {
-            name: "🔰 Admin Level",
+            name: "Admin Level",
             value: `${currentAdmin} ➜ **${adminLevel}**`,
             inline: true,
           },
           {
-            name: "👮 Set By",
+            name: "Set By",
             value: `${discordUser}`,
             inline: true,
           },
           {
-            name: "📝 Info",
+            name: "Info",
             value: `Player telah berhasil di set admin level **${adminLevel}**.`,
             inline: false,
           }
         )
         .setTimestamp()
         .setFooter({
-          text: "Valencia Roleplay • Admin System",
+          text: "GTA: Valen County • Admin System",
           iconURL: interaction.guild.iconURL(),
         });
 
@@ -113,7 +113,7 @@ module.exports = {
     } catch (error) {
       console.error("SetAdmin command error:", error);
       await interaction.editReply({
-        content: `❌ **Error:** ${error.message}`,
+        content: `**ERROR:** ${error.message}`,
       });
     }
   },

@@ -22,7 +22,7 @@ module.exports = {
   async execute(interaction) {
     // Check admin role
     if (!interaction.member.roles.cache.has(config.roles.serversupport)) {
-       return interaction.reply({
+      return interaction.reply({
         embeds: [
           new EmbedBuilder()
             .setColor(0xFF0000)
@@ -113,7 +113,7 @@ module.exports = {
         )
         .setTimestamp()
         .setFooter({
-          text: "Valencia Roleplay • CS System",
+          text: "GTA: Valen County • CS System",
           iconURL: interaction.guild.iconURL(),
         });
 

@@ -35,7 +35,7 @@ module.exports = {
   async execute(interaction) {
     // Check admin role
     if (!interaction.member.roles.cache.has(config.roles.adminRole)) {
-       return interaction.reply({
+      return interaction.reply({
         embeds: [
           new EmbedBuilder()
             .setColor(0xFF0000)
@@ -48,8 +48,8 @@ module.exports = {
 
     // Auto-replace spasi dengan underscore
     let playerName = interaction.options.getString("name");
-    playerName = playerName.replace(/ /g, "_");    
-    
+    playerName = playerName.replace(/ /g, "_");
+
     const banTime = interaction.options.getInteger("time");
     const banReason = interaction.options.getString("reason");
     const discordUser = interaction.user.tag;
@@ -147,7 +147,7 @@ module.exports = {
         )
         .setTimestamp()
         .setFooter({
-          text: "Valencia Roleplay • Ban System",
+          text: "GTA: Valen County • Ban System",
           iconURL: interaction.guild.iconURL(),
         });
 

@@ -57,7 +57,7 @@ module.exports = {
             "Info pembayaran & ketentuan: <#1330494883382956099>",
         }
       )
-      .setFooter({ text: "Valencia Roleplay — Donation List" })
+      .setFooter({ text: "GTA: Valen County — Donation List" })
       .setTimestamp();
 
     await interaction.reply({

@@ -161,7 +161,7 @@ async function buildAlltimeEmbed(limit) {
         inline: false,
       }
     )
-    .setFooter({ text: `Valencia Roleplay • Top ${limit} Players • All Time` })
+    .setFooter({ text: `GTA: Valen County • Top ${limit} Players • All Time` })
     .setTimestamp();
 }
 
@@ -343,7 +343,7 @@ module.exports = {
             inline: true,
           }
         )
-        .setFooter({ text: `Valencia Roleplay • Top ${limit} Players • ${label}` })
+        .setFooter({ text: `GTA: Valen County • Top ${limit} Players • ${label}` })
         .setTimestamp();
 
       return interaction.editReply({ embeds: [embed] });

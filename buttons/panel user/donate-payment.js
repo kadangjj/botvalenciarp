@@ -37,7 +37,7 @@ module.exports = {
         `Info lengkap: <#1330494883382956099>`
       )
       .setImage("attachment://qris.png")
-      .setFooter({ text: "Valencia Roleplay — Payment" })
+      .setFooter({ text: "GTA: Valen County — Payment" })
       .setTimestamp();
 
     await interaction.reply({

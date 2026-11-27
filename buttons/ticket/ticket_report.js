@@ -85,7 +85,7 @@ module.exports = {
         )
         .setTimestamp()
         .setFooter({
-          text: "Valencia Roleplay • Report System",
+          text: "GTA: Valen County • Report System",
           iconURL: guild.iconURL(),
         });
 

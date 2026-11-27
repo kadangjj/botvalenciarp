@@ -22,9 +22,9 @@ module.exports = {
 
       // Validasi Email Format
       const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-      
+
       if (!emailRegex.test(email)) {
-         return interaction.editReply({
+        return interaction.editReply({
           embeds: [{
             color: 0xFF0000,
             title: "Email Tidak Valid",
@@ -48,7 +48,7 @@ module.exports = {
           }]
         });
       }
-      
+
       // Cek apakah Discord ID sudah terdaftar
       if (await isUserRegistered(DiscordID)) {
         return interaction.editReply({
@@ -62,7 +62,7 @@ module.exports = {
 
       const verifycode = generatePin();
       const success = await insertUser(ucpName, DiscordID, verifycode, email);
-      
+
       if (success) {
         const embed = new EmbedBuilder()
           .setColor("#10b981")
@@ -71,20 +71,20 @@ module.exports = {
             "Selamat! Akun UCP Anda telah berhasil dibuat.\n\n"
           )
           .addFields(
-            { 
-              name: "UCP Name", 
-              value: `\`${ucpName}\``, 
-              inline: true 
+            {
+              name: "UCP Name",
+              value: `\`${ucpName}\``,
+              inline: true
             },
-            { 
-              name: "Email", 
-              value: `\`${email}\``, 
-              inline: true 
+            {
+              name: "Email",
+              value: `\`${email}\``,
+              inline: true
             },
-            { 
-              name: "PIN Code", 
-              value: `\`${verifycode}\``, 
-              inline: false 
+            {
+              name: "PIN Code",
+              value: `\`${verifycode}\``,
+              inline: false
             },
             {
               name: "Catatan Penting",
@@ -93,14 +93,14 @@ module.exports = {
             },
             {
               name: "Langkah Selanjutnya",
-              value: "• Login ke Server menggunakan kredensial di atas\n• Buat karakter pertama Anda\n• Mulai petualangan di Valencia Roleplay!",
+              value: "• Login ke Server menggunakan kredensial di atas\n• Buat karakter pertama Anda\n• Mulai petualangan di GTA: Valen County!",
               inline: false
             }
           )
           .setThumbnail("https://cdn.discordapp.com/attachments/1330494882778845301/1443922699033514034/20251128_181111.jpg?ex=692ad54e&is=692983ce&hm=53bb27e9c56bcb51e1fcf74d246d3f9aab58bd59f86902c557608c63df55284f&")
-          .setFooter({ text: "Valencia Roleplay | Selamat Bergabung!" })
+          .setFooter({ text: "GTA: Valen County | Selamat Bergabung!" })
           .setTimestamp();
-        
+
         // Kirim DM
         let dmSent = false;
         try {
@@ -118,7 +118,7 @@ module.exports = {
             ucpName: ucpName,
             verifycode: verifycode
           });
-          
+
           if (emailResult.success) {
             emailSent = true;
             console.log(`✅ Email sent to: ${email}`);
@@ -148,7 +148,7 @@ module.exports = {
               ? `Informasi akun Anda telah dikirim ke:\n**Discord DM** | **Email** (${email})`
               : `Akun berhasil dibuat, namun:\n${!dmSent ? '**Discord DM** - Gagal terkirim (Pastikan DM terbuka)\n' : ''}${!emailSent ? '**Email** - Gagal terkirim\n' : ''}\n**Simpan informasi di bawah ini!**`
           )
-          .setFooter({ text: "Valencia Roleplay | Selamat Bergabung!" })
+          .setFooter({ text: "GTA: Valen County | Selamat Bergabung!" })
           .setTimestamp();
 
         // Jika keduanya gagal, tampilkan PIN
@@ -180,7 +180,7 @@ module.exports = {
       }
     } catch (error) {
       console.error("Error in register modal:", error);
-      
+
       if (interaction.deferred) {
         await interaction.editReply({
           embeds: [{
@@ -188,7 +188,7 @@ module.exports = {
             color: 0xFF0000,
             description: "Terjadi kesalahan saat memproses registrasi.\nSilakan coba lagi atau hubungi administrator."
           }]
-        }).catch(() => {});
+        }).catch(() => { });
       }
     }
   },
