@@ -1,10 +1,9 @@
 const { EmbedBuilder, MessageFlags } = require("discord.js");
 const { pool } = require("../../functions/database");
 const config = require("../../config.json");
+const { getLogoUrl } = require("../../functions/logo");
 
-const ICON_URL =
-  config.server?.logo ||
-  "https://pngup.com/pUoG/file_00000000ec8482079842d776c3604f13.png";
+const ICON_URL = getLogoUrl();
 
 module.exports = {
   customId: "modal_infoUCP",
@@ -70,7 +69,6 @@ module.exports = {
         .setAuthor({ name: "GTA: Valen County", iconURL: ICON_URL })
         .setTitle(`👤 Informasi Akun UCP: ${ucpName}`)
         .setColor("#5865F2")
-        .setThumbnail(ICON_URL)
         .setDescription(
           `Ditemukan total **${characters.length} karakter** yang terhubung dengan akun UCP **\`${ucpName}\`**:\n\n` +
           charList
@@ -80,6 +78,7 @@ module.exports = {
           iconURL: ICON_URL,
         })
         .setTimestamp();
+      if (ICON_URL) embed.setThumbnail(ICON_URL);
 
       await interaction.reply({
         embeds: [embed],

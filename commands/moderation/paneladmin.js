@@ -8,10 +8,9 @@ const {
   MessageFlags,
 } = require("discord.js");
 const config = require("../../config.json");
+const { getLogoUrl } = require("../../functions/logo");
 
-const ICON_URL =
-  config.server?.logo ||
-  "https://pngup.com/pUoG/file_00000000ec8482079842d776c3604f13.png";
+const ICON_URL = getLogoUrl();
 
 module.exports = {
   data: new SlashCommandBuilder()

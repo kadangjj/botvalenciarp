@@ -6,6 +6,11 @@ const pool = mysql.createPool({
   user: config.database.user,
   password: config.database.password,
   database: config.database.database,
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 10000,
 });
 
 module.exports = { pool };

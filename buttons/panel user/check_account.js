@@ -1,29 +1,35 @@
-const { EmbedBuilder } = require("discord.js");
+const { EmbedBuilder, MessageFlags } = require("discord.js");
 const { pool } = require("../../functions/database");
 const { getUserCharacters } = require("../../functions/dataFunction");
 const { sendAccountInfo } = require("../../functions/emailService");
-const e = require("cors");
+const { getLogoUrl } = require("../../functions/logo");
 
 module.exports = {
   customId: "check_account",
   async execute(interaction) {
-    await interaction.deferReply({ ephemeral: true });
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
+    const logo = getLogoUrl();
     const DiscordID = interaction.user.id;
+
     const [userData] = await pool.execute(
       "SELECT * FROM playerucp WHERE DiscordID = ?",
       [DiscordID]
     );
 
     if (userData.length === 0) {
-      return interaction.editReply({
-        embeds: [
-          new EmbedBuilder()
-            .setTitle("Akun Tidak Terdaftar")
-            .setDescription("Anda belum mendaftar. Silakan daftar terlebih dahulu.")
-            .setColor(0xff0000)
-        ]
-      });
+      const notFoundEmbed = new EmbedBuilder()
+        .setAuthor({ name: "GTA: Valen County • UCP", iconURL: logo })
+        .setColor("#ED4245")
+        .setDescription(
+          "### Akun Tidak Terdaftar\n" +
+            "Akun Discord Anda belum terhubung dengan akun UCP manapun.\n" +
+            "Silakan klik tombol **Register** terlebih dahulu."
+        )
+        .setFooter({ text: "User Control Panel • Check Account", iconURL: logo })
+        .setTimestamp();
+
+      return interaction.editReply({ embeds: [notFoundEmbed] });
     }
 
     const ucpName = userData[0].ucp;
@@ -31,85 +37,103 @@ module.exports = {
     const email = userData[0].email;
 
     if (!email) {
-      return interaction.editReply({
-        embeds: [
-          new EmbedBuilder()
-            .setTitle("Email Tidak Ditemukan")
-            .setDescription("Email tidak ditemukan di akun Anda. Silakan update email terlebih dahulu.")
-            .setColor(0xff0000)
-        ]
-      });
+      const noEmailEmbed = new EmbedBuilder()
+        .setAuthor({ name: "GTA: Valen County • UCP", iconURL: logo })
+        .setColor("#ED4245")
+        .setDescription(
+          "### Email Tidak Ditemukan\n" +
+            "Alamat email belum terdaftar pada akun UCP Anda. Silakan hubungi Administrator."
+        )
+        .setFooter({ text: "User Control Panel • Check Account", iconURL: logo })
+        .setTimestamp();
+
+      return interaction.editReply({ embeds: [noEmailEmbed] });
     }
 
     const characters = await getUserCharacters(ucpName);
-    
-    // Kirim ke email
+
     const emailResult = await sendAccountInfo(email, {
       ucpName,
       verifycode,
-      characters
+      characters,
     });
 
     if (!emailResult.success) {
-      return interaction.editReply({
-        embeds: [
-          new EmbedBuilder()
-            .setTitle("Email Gagal Dikirim")
-            .setDescription(`Gagal mengirim email: ${emailResult.error}`)
-            .setColor(0xff0000)
-        ]
-      });
+      const mailErrEmbed = new EmbedBuilder()
+        .setAuthor({ name: "GTA: Valen County • UCP", iconURL: logo })
+        .setColor("#ED4245")
+        .setDescription(
+          "### Email Gagal Dikirim\n" +
+            `Terjadi kendala saat mengirim informasi ke email Anda.\n` +
+            `> **Detail:** \`${emailResult.error}\``
+        )
+        .setFooter({ text: "User Control Panel • Check Account", iconURL: logo })
+        .setTimestamp();
+
+      return interaction.editReply({ embeds: [mailErrEmbed] });
     }
 
-    const charList = characters.length > 0
-      ? characters.map((char, index) => `${index + 1}. ${char}`).join("\n")
-      : "Tidak ada karakter.";
+    const charList =
+      characters.length > 0
+        ? characters
+            .map((char, index) => `> **${index + 1}.** \`${char.replace(/_/g, " ")}\` (${char})`)
+            .join("\n")
+        : "> *Belum ada karakter yang dibuat.*";
 
-    const accountInfo = `
-**UCP**: ${ucpName || "Tidak ditemukan"}
-**PIN**: ${String(verifycode)}
-**EMAIL**: ${String(email)}
-
-**Jumlah Karakter**: ${characters.length} Karakter
-**Daftar Karakter**: 
-${charList}
-    `;
-
-    const embed = new EmbedBuilder()
-      .setTitle("✅ Informasi Akun Telah Dikirim!")
-      .setColor("#4715A3")
-      .setDescription(accountInfo)
-      .setFooter({
-        text: "User Control Panel - Check Account",
-        iconURL: "https://media.discordapp.net/attachments/840871518983421952/1330902542669844530/d1549e9d21e6f585403afa739ff6e62e-VzgQpu0jk-transformed.jpeg?ex=67979415&is=67964295&hm=d220e29c26f15213659e1fb8c17cff24405e2129ee27fd44136359e828183584&format=webp&width=683&height=683&",
-      })
+    const dmEmbed = new EmbedBuilder()
+      .setAuthor({ name: "GTA: Valen County • Account Information", iconURL: logo })
+      .setTitle("Informasi Akun UCP Anda")
+      .setColor("#5865F2")
+      .setDescription(
+        "Berikut adalah ringkasan kredensial dan daftar karakter yang terhubung dengan akun Discord Anda.\n\n" +
+          "### Kredensial Akun\n" +
+          `> **UCP:** \`${ucpName || "Tidak ditemukan"}\`\n` +
+          `> **PIN:** ||\`${String(verifycode)}\`||\n` +
+          `> **Email:** \`${String(email)}\`\n\n` +
+          `### Daftar Karakter (${characters.length})\n` +
+          `${charList}\n\n` +
+          "### Keamanan\n" +
+          "• Jangan pernah membagikan **PIN** atau **Password** Anda kepada siapapun, termasuk staf.\n" +
+          "• Salinan informasi ini juga telah dikirim ke alamat email Anda."
+      )
+      .setFooter({ text: "GTA: Valen County • User Control Panel", iconURL: logo })
       .setTimestamp();
 
+    if (logo) dmEmbed.setThumbnail(logo);
+
     try {
-      // Kirim ke DM
-      await interaction.user.send({ embeds: [embed] });
-      
-      // Reply di channel
-      await interaction.editReply({
-        embeds: [
-          new EmbedBuilder()
-            .setTitle("Informasi Akun Telah Dikirim!")
-            .setDescription(`Informasi akun telah dikirim ke:\nEmail: **${email}**\nDM Discord Anda`)
-            .setColor("#00ff00")
-        ]
-      });
+      await interaction.user.send({ embeds: [dmEmbed] });
+
+      const successEmbed = new EmbedBuilder()
+        .setAuthor({ name: "GTA: Valen County • UCP", iconURL: logo })
+        .setColor("#57F287")
+        .setDescription(
+          "### Informasi Akun Terkirim\n" +
+            "Detail akun UCP Anda telah berhasil dikirimkan melalui:\n" +
+            `> **Email:** \`${email}\`\n` +
+            "> **Direct Message (DM):** Terkirim\n\n" +
+            "*Silakan cek DM Discord atau inbox/spam email Anda.*"
+        )
+        .setFooter({ text: "User Control Panel • Check Account", iconURL: logo })
+        .setTimestamp();
+
+      await interaction.editReply({ embeds: [successEmbed] });
     } catch (error) {
-      console.error("Gagal mengirim DM:", error);
-      
-      // Jika gagal DM, tetap reply bahwa email terkirim
-      await interaction.editReply({
-        embeds: [
-          new EmbedBuilder()
-            .setTitle("Informasi Akun Telah Dikirim!")
-            .setDescription(`Informasi akun telah dikirim ke email: **${email}**\n\nGagal mengirim DM. Pastikan Anda mengizinkan pesan dari bot server ini.`)
-            .setColor("#ff0000")
-        ]
-      });
+      console.error("[CheckAccount] Gagal mengirim DM:", error.message);
+
+      const partialEmbed = new EmbedBuilder()
+        .setAuthor({ name: "GTA: Valen County • UCP", iconURL: logo })
+        .setColor("#FEE75C")
+        .setDescription(
+          "### Informasi Terkirim ke Email\n" +
+            `> **Email:** \`${email}\` (Terkirim)\n` +
+            "> **Direct Message (DM):** Gagal dikirim\n\n" +
+            "*Pastikan pengaturan **Allow direct messages from server members** aktif jika ingin menerima salinan via DM.*"
+        )
+        .setFooter({ text: "User Control Panel • Check Account", iconURL: logo })
+        .setTimestamp();
+
+      await interaction.editReply({ embeds: [partialEmbed] });
     }
   },
 };

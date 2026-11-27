@@ -7,7 +7,8 @@
   "server": {
     "serverIP": "",
     "serverPort": "7777",
-    "logo": ""
+    "logo": "",
+    "statsRefreshMinutes": 10
   },
   "roles": {
     "adminRole": "1330494881759625272",
@@ -32,7 +33,8 @@
     "Faqchannel": "1444810379170676756",
     "serverstats": "1444472158532145152",
     "leaderboard": "1444105165601771521",
-    "updateLogs": "1332004981112307712"
+    "updateLogs": "1332004981112307712",
+    "memberLog": ""
   },
   "boombox": {
     "mode": "local",

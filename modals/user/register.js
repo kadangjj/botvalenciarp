@@ -6,6 +6,7 @@ const {
 } = require("../../functions/register");
 const { sendRegistrationEmail } = require("../../functions/emailService");
 const { pool } = require("../../functions/database");
+const { getLogoUrl } = require("../../functions/logo");
 const config = require("../../config");
 const roleCitizen = config.roles.roleCitizen;
 
@@ -97,9 +98,9 @@ module.exports = {
               inline: false
             }
           )
-          .setThumbnail("https://cdn.discordapp.com/attachments/1330494882778845301/1443922699033514034/20251128_181111.jpg?ex=692ad54e&is=692983ce&hm=53bb27e9c56bcb51e1fcf74d246d3f9aab58bd59f86902c557608c63df55284f&")
-          .setFooter({ text: "GTA: Valen County | Selamat Bergabung!" })
+          .setFooter({ text: "GTA: Valen County | Selamat Bergabung!", iconURL: getLogoUrl() })
           .setTimestamp();
+        if (getLogoUrl()) embed.setThumbnail(getLogoUrl());
 
         // Kirim DM
         let dmSent = false;

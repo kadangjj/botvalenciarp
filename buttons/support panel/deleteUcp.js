@@ -11,7 +11,9 @@ const {
   deleteAccountByDiscordID,
 } = require("../../functions/dataFunction");
 
-const ICON_URL = "https://pngup.com/pUoG/file_00000000ec8482079842d776c3604f13.png";
+const { getLogoUrl } = require("../../functions/logo");
+
+const ICON_URL = getLogoUrl();
 
 module.exports = {
   customId: "UcpDelete",

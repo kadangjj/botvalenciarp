@@ -6,6 +6,7 @@ const {
   EmbedBuilder,
 } = require("discord.js");
 const config = require("../../config.json");
+const { getLogoUrl } = require("../../functions/logo");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -24,9 +25,11 @@ module.exports = {
       });
     }
 
+    const logo = getLogoUrl();
     const embed = new EmbedBuilder()
       .setAuthor({
-        name: "GTA: Valen County"
+        name: "GTA: Valen County",
+        iconURL: logo,
       })
       .setDescription(
         "## User Control Panel GTA: Valen County\n\n" +
@@ -51,8 +54,7 @@ module.exports = {
       .setColor("#5865F2")
       .setFooter({
         text: "GTA: Valen County",
-        iconURL:
-          "https://pngup.com/pUoG/file_00000000ec8482079842d776c3604f13.png",
+        iconURL: logo,
       })
       .setTimestamp();
 

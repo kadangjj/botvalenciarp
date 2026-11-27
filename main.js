@@ -169,6 +169,14 @@ mediaToolsPromise.catch((err) => {
 global.__mediaToolsPromise = mediaToolsPromise;
 
 const boomboxConverter = require("./functions/boomboxConverter");
+const { getLogoUrl } = require("./functions/logo");
+
+process.on("unhandledRejection", (reason) => {
+  console.error("[Process] Unhandled Rejection:", reason);
+});
+process.on("uncaughtException", (err) => {
+  console.error("[Process] Uncaught Exception:", err);
+});
 
 // ── WEB SERVER ──
 const app = express();
@@ -482,22 +490,22 @@ app.post("/price-update", async (req, res) => {
       })
       .join("\n");
 
+    const logo = getLogoUrl();
+    const embedObj = {
+      title: "💰 Price List Updated (12 hours)",
+      color: 0xf5a623,
+      description:
+        "**Harga jual barang periode baru!**\n" +
+        "Cek list di bawah:\n\n" +
+        priceList +
+        "\n\n**Keterangan**\n🔺 Naik • 🔻 Turun • ⚪ Stabil",
+      timestamp: new Date().toISOString(),
+      footer: logo ? { text: "Rotate Price", icon_url: logo } : { text: "Rotate Price" },
+    };
+    if (logo) embedObj.thumbnail = { url: logo };
+
     const channel = await client.channels.fetch(PRICE_CHANNEL_ID);
-    await channel.send({
-      embeds: [
-        {
-          title: "💰 Price List Updated (12 hours)",
-          color: 0xf5a623,
-          description:
-            "**Harga jual barang periode baru!**\n" +
-            "Cek list di bawah:\n\n" +
-            priceList +
-            "\n\n**Keterangan**\n🔺 Naik • 🔻 Turun • ⚪ Stabil",
-          timestamp: new Date().toISOString(),
-          footer: { text: "Rotate Price" },
-        },
-      ],
-    });
+    await channel.send({ embeds: [embedObj] });
 
     saveLastPrices(normalizedCurrent);
     console.log(`[Price] Sent to Discord`);
@@ -516,6 +524,7 @@ app.listen(PORT, "0.0.0.0", () => {
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMembers,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
     GatewayIntentBits.GuildPresences,

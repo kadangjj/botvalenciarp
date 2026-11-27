@@ -1,16 +1,15 @@
-const { monitorServerStatus } = require("../functions/server-status");
+const { Events } = require("discord.js");
 const { startAutoUpdate } = require("../functions/connect");
-const { startLeaderboardUpdate } = require("../functions/leaderboard");
+const { startServerPanelAutoUpdate } = require("../commands/moderation/server-panel");
 
 module.exports = {
-  name: "clientReady",
+  name: Events.ClientReady,
   once: true,
   execute(client) {
     console.log(`Logged in as ${client.user.tag}`);
-    client.user.setActivity("Author by Yellowcrush");
+    client.user.setActivity("GTA: Valen County");
 
-    //setInterval(() => monitorServerStatus(client), 2000); //ini system status server on/off/mt, hilangi tanda // diawal jika mau diaktifkan.
-    startAutoUpdate(client); //server statistic
-    //startLeaderboardUpdate(client); //leaderboard
+    startAutoUpdate(client); // Live SA-MP server status embed
+    startServerPanelAutoUpdate(client); // Persistent auto-refresh for Server Statistics panel
   },
 };

@@ -1,5 +1,6 @@
 const { EmbedBuilder } = require("discord.js");
 const config = require("../config.json");
+const { getLogoUrl } = require("./logo");
 const samp = require("samp-query");
 const fs = require("fs");
 const path = require("path");
@@ -58,6 +59,7 @@ async function checkServerStatus() {
 }
 
 async function logStatusChange(client, status) {
+  const logo = getLogoUrl();
   const embed = new EmbedBuilder()
     .setColor(
       status === "online"
@@ -68,9 +70,10 @@ async function logStatusChange(client, status) {
     )
     .setTitle("**ANNOUNCEMENT**")
     .setDescription(getStatusDescription(status))
-    .setThumbnail(config.server.logo) // Menggunakan logo dari config.json
     .setTimestamp()
-    .setFooter({ text: "GTA: Valen County | Still High" }); // Footer dari config.json
+    .setFooter({ text: "GTA: Valen County | Still High", iconURL: logo });
+
+  if (logo) embed.setThumbnail(logo);
 
   const channel = await client.channels.fetch(config.channels.serverstatus);
   if (channel) await channel.send({ embeds: [embed] });

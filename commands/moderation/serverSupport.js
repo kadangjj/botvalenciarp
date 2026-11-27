@@ -8,6 +8,7 @@ const {
   MessageFlags,
 } = require("discord.js");
 const config = require("../../config.json");
+const { getLogoUrl } = require("../../functions/logo");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -30,9 +31,11 @@ module.exports = {
       });
     }
 
+    const logo = getLogoUrl();
     const embed = new EmbedBuilder()
       .setAuthor({
         name: "GTA: Valen County",
+        iconURL: logo,
       })
       .setTitle("Support Panel GTA: Valen County")
       .setColor("#5865F2") // Warna biru/blurple kayak di gambar
@@ -47,7 +50,7 @@ module.exports = {
       )
       .setFooter({
         text: "GTA: Valen County",
-        iconURL: "https://pngup.com/pUoG/file_00000000ec8482079842d776c3604f13.png",
+        iconURL: logo,
       })
       .setTimestamp();
 

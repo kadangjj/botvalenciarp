@@ -19,7 +19,13 @@ module.exports = {
 
     let faqData = [];
     if (fs.existsSync(FAQ_PATH)) {
-      faqData = JSON.parse(fs.readFileSync(FAQ_PATH, "utf8"));
+      try {
+        const parsed = JSON.parse(fs.readFileSync(FAQ_PATH, "utf8"));
+        if (Array.isArray(parsed)) faqData = parsed;
+      } catch (err) {
+        console.error("[FAQ] Error parsing faq.json:", err.message);
+        return;
+      }
     } else {
       return;
     }
@@ -29,19 +35,17 @@ module.exports = {
       return;
     }
 
-    const foundFAQ = faqData.find((faq) => {
-      console
-        .log
-        //`Mencocokkan "${faq.question.toLowerCase()}" dengan "${question}"`
-        ();
-      return faq.question.toLowerCase() === question;
-    });
+    const foundFAQ = faqData.find(
+      (faq) =>
+        faq &&
+        typeof faq.question === "string" &&
+        faq.question.toLowerCase() === question
+    );
 
-    if (foundFAQ) {
-      //console.log(`Pertanyaan ditemukan: ${foundFAQ.question}`);
-      message.reply(foundFAQ.answer);
-    } else {
-      //console.log("Pertanyaan tidak ditemukan.");
+    if (foundFAQ && foundFAQ.answer) {
+      await message.reply(foundFAQ.answer).catch((err) => {
+        console.error("[FAQ] Failed to reply:", err.message);
+      });
     }
   },
 };

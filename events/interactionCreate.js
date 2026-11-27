@@ -88,7 +88,7 @@ module.exports = {
           ephemeral: true,
         });
       }
-    } else if (interaction.isSelectMenu()) {
+    } else if (interaction.isStringSelectMenu()) {
       try {
         if (interaction.customId === "select_character_dropdown") {
           await selectCharacterHandler.execute(interaction);

@@ -6,6 +6,7 @@ const {
   EmbedBuilder,
 } = require("discord.js");
 const config = require("../../config.json");
+const { getLogoUrl } = require("../../functions/logo");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -25,10 +26,11 @@ module.exports = {
       });
     }
 
+    const logo = getLogoUrl();
     const embed = new EmbedBuilder()
       .setAuthor({
         name: "GTA: Valen County",
-        iconURL: "https://cdn.discordapp.com/attachments/1330494882778845301/1443922699033514034/20251128_181111.jpg",
+        iconURL: logo,
       })
       .setDescription(
         "## SSRP Generator\n\n" +
@@ -51,7 +53,7 @@ module.exports = {
       .setColor("#5865F2")
       .setFooter({
         text: "GTA: Valen County - SSRP Screenshot Generator",
-        iconURL: "https://cdn.discordapp.com/attachments/1330494882778845301/1443922699033514034/20251128_181111.jpg",
+        iconURL: logo,
       })
       .setTimestamp();
 

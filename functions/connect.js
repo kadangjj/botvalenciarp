@@ -1,13 +1,15 @@
 const { EmbedBuilder } = require("discord.js");
 const dgram = require("dgram");
 const config = require("../config.json");
+const { getLogoUrl } = require("./logo");
 
 const CHANNEL_ID = config.channels.serverstats;
-const SERVER_IP = config.server.serverIP || "34.101.59.153";
+const SERVER_IP = config.server.serverIP || "34.142.232.231";
 const SERVER_PORT = parseInt(config.server.serverPort) || 7777;
 
 let embedMessage = null;
 let lastServerData = null;
+let isUpdating = false;
 
 // ─── SA-MP Query (tanpa API eksternal) ───────────────────────────────────────
 function querySAMP(ip, port, timeout = 5000) {
@@ -116,6 +118,8 @@ async function checkServerStatus() {
 
 // ─── Build & send/edit embed ──────────────────────────────────────────────────
 async function updateEmbed(client) {
+  if (isUpdating || !CHANNEL_ID) return;
+  isUpdating = true;
   try {
     const serverData = await checkServerStatus();
 
@@ -123,6 +127,7 @@ async function updateEmbed(client) {
     if (!dataChanged && embedMessage) return;
     lastServerData = { ...serverData };
 
+    const logo = getLogoUrl();
     const embed = new EmbedBuilder()
       .setColor(
         serverData.status === "🟢 ONLINE"
@@ -141,21 +146,19 @@ async function updateEmbed(client) {
         { name: "> LANGUAGE", value: `\`\`\`${serverData.language}\`\`\``, inline: true },
         { name: "> GAMEMODE", value: `\`\`\`${serverData.gamemode}\`\`\``, inline: true }
       )
-      .setThumbnail(
-        "https://pngup.com/y2jI/Gemini_Generated_Image_ofzvxeofzvxeofzv.jpg"
-      )
-      .setImage(
-        "https://pngup.com/y2jI/Gemini_Generated_Image_ofzvxeofzvxeofzv.jpg"
-      )
       .setFooter({
         text: `Last Update: ${new Date().toLocaleString("id-ID", {
           timeZone: "Asia/Jakarta",
           day: "2-digit", month: "2-digit", year: "numeric",
           hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
         })} WIB`,
-        iconURL:
-          "https://pngup.com/pUoG/file_00000000ec8482079842d776c3604f13.png",
+        iconURL: logo,
       });
+
+    if (logo) {
+      embed.setThumbnail(logo);
+      embed.setImage(logo);
+    }
 
     const channel = await client.channels.fetch(CHANNEL_ID);
 
@@ -173,7 +176,10 @@ async function updateEmbed(client) {
     }
 
   } catch (error) {
-    console.error("❌ Error updating embed:", error);
+    console.error("❌ Error updating embed:", error.message || error);
+    embedMessage = null;
+  } finally {
+    isUpdating = false;
   }
 }
 
