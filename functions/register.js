@@ -1,7 +1,11 @@
 const mysql = require("mysql2/promise");
 const config = require("../config.json");
 
-const pool = mysql.createPool(config.database);
+const pool = mysql.createPool({
+  ...config.database,
+  supportBigNumbers: true,
+  bigNumberStrings: true,
+});
 
 async function isUserRegistered(DiscordID) {
   const [rows] = await pool.query("SELECT * FROM playerucp WHERE DiscordID = ?", [

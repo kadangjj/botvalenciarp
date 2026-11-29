@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forums - GTA: Valen County</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/ips.css" />
+</head>
+<body>
+  <!-- TOP HEADER BANNER -->
+  <header class="ips-header">
+    <div class="ips-wrap ips-header-inner">
+      <a href="/forum" class="ips-brand">
+        <img id="brandLogo" class="ips-brand-logo hidden" alt="Logo" />
+        <div>
+          <span class="ips-brand-title" id="brandTitle">GTA: Valen County</span>
+          <span class="ips-brand-sub">Community &amp; Roleplay Forums</span>
+        </div>
+      </a>
+      <div class="ips-userbar" id="authSlot">
+        <a href="/auth/discord?returnTo=/forum" class="ips-signin-link">Existing user? Sign In</a>
+        <a href="/ucp" class="btn btn-primary btn-sm">Sign Up / UCP</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- TIER 1: PRIMARY BLUE NAV BAR -->
+  <nav class="ips-navbar">
+    <div class="ips-wrap ips-navbar-inner">
+      <div class="ips-nav-links">
+        <a href="/forum" class="ips-nav-link active" id="navForums">Browse</a>
+        <a href="/forum#factions" class="ips-nav-link" id="navFactions">Factions</a>
+        <a href="/ucp" class="ips-nav-link">Create UCP</a>
+        <a href="/account" class="ips-nav-link">Account Info</a>
+        <a href="/" class="ips-nav-link">Home</a>
+      </div>
+      <form class="ips-search-form" id="forumSearchForm">
+        <input type="text" id="forumSearchInput" placeholder="Search..." />
+        <button type="submit">Search</button>
+      </form>
+    </div>
+  </nav>
+
+  <!-- TIER 2: SECONDARY WHITE SUB-NAV BAR (JOGJAGAMERS / IPS 4 STYLE) -->
+  <div class="ips-subnav">
+    <div class="ips-wrap ips-subnav-inner" id="subnavBar">
+      <a href="/forum" class="ips-subnav-link active" data-subnav="index">Forums</a>
+      <a href="/forum#cat/announcements" class="ips-subnav-link" data-subnav="announcements">Announcements</a>
+      <a href="/forum#cat/rules-guides" class="ips-subnav-link" data-subnav="rules-guides">Guidelines &amp; Rules</a>
+      <a href="/forum#cat/character-stories" class="ips-subnav-link" data-subnav="character-stories">Character Stories</a>
+      <a href="/forum#cat/reports-appeals" class="ips-subnav-link" data-subnav="reports-appeals">Reports &amp; Appeals</a>
+      <a href="/forum#factions" class="ips-subnav-link" data-subnav="factions">Faction Forums</a>
+    </div>
+  </div>
+
+  <!-- BREADCRUMB -->
+  <div class="ips-breadcrumb-bar">
+    <div class="ips-wrap ips-breadcrumb-row">
+      <div class="ips-breadcrumb" id="breadcrumb">
+        <a href="/">Home</a>
+        <span class="sep">&rsaquo;</span>
+        <span>Forums</span>
+      </div>
+      <div class="muted" style="font-size:12px;">
+        <a href="/ucp">Register UCP</a> &middot; <a href="/account">My Account</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="ips-main">
+    <div class="ips-wrap">
+      <div id="globalAlert" class="ips-alert hidden"></div>
+
+      <!-- PAGE HEADER BAR ("Forums" + "Start new topic") -->
+      <div class="ips-page-header" id="forumPageHeader">
+        <h1 class="ips-page-title" id="forumPageTitle">Forums</h1>
+        <div id="forumPageActions">
+          <button class="btn btn-primary" id="globalNewTopicBtn">Start new topic</button>
+        </div>
+      </div>
+
+      <div class="ips-layout">
+        <!-- MAIN FORUM COLUMN -->
+        <div id="forumMain">
+          <div class="ips-box">
+            <div class="ips-box-body muted">Loading forums...</div>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="ips-sidebar">
+          <div class="ips-box">
+            <div class="ips-box-title">
+              <span>Server Information</span>
+              <span id="liveStatusBadge" class="server-status-badge status-offline"><span class="live-dot"></span>CHECKING</span>
+            </div>
+            <div class="ips-box-body">
+              <div class="online-ic-box">
+                <div class="online-ic-head">
+                  <span class="muted">Players Online IC</span>
+                  <strong id="livePlayersCount">- / -</strong>
+                </div>
+                <div class="players-bar">
+                  <div class="players-bar-fill" id="livePlayersBar" style="width:0%"></div>
+                </div>
+              </div>
+
+              <div style="font-size:12.5px; margin-bottom:10px;">
+                <span class="muted">SA-MP Address:</span><br/>
+                <strong id="sideServerIp" style="font-size:14px; color:var(--text-heading);">34.142.232.231:7777</strong>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" id="sideCopyIpBtn">Copy IP</button>
+                <a href="/ucp" class="btn btn-secondary btn-sm">Create UCP</a>
+              </div>
+              <div class="ips-stat-grid">
+                <div class="ips-stat-cell">
+                  <span>Registered UCP</span>
+                  <strong id="sideUcp">-</strong>
+                </div>
+                <div class="ips-stat-cell">
+                  <span>Characters</span>
+                  <strong id="sideChars">-</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ips-box">
+            <div class="ips-box-title">Server Rules</div>
+            <div class="rules-list" id="liveServerRules">
+              <div class="muted" style="font-size:12px; padding:12px 15px;">Loading server rules...</div>
+            </div>
+          </div>
+
+          <div class="ips-box">
+            <div class="ips-box-title">Topics</div>
+            <ul class="ips-widget-list" id="recentTopicsList">
+              <li class="ips-widget-item muted" style="cursor:default;">Loading...</li>
+            </ul>
+          </div>
+
+          <div class="ips-box">
+            <div class="ips-box-title">Your Discord Access</div>
+            <div class="ips-box-body" id="sideRoleAccess">
+              <p class="muted" style="font-size:12.5px;">Sign in with Discord to unlock role &amp; faction boards.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- COMMUNITY STATISTICS STRIP -->
+      <div class="ips-box" style="margin-top:8px;">
+        <div class="ips-box-title">Community Statistics</div>
+        <div class="ips-stats-strip ips-stats-strip-5">
+          <div class="ips-stats-strip-item">
+            <strong id="statOnlineIc">-</strong>
+            <span>Players Online IC</span>
+          </div>
+          <div class="ips-stats-strip-item">
+            <strong id="statTopics">-</strong>
+            <span>Total Topics</span>
+          </div>
+          <div class="ips-stats-strip-item">
+            <strong id="statPosts">-</strong>
+            <span>Total Posts</span>
+          </div>
+          <div class="ips-stats-strip-item">
+            <strong id="statUcp">-</strong>
+            <span>Total Members (UCP)</span>
+          </div>
+          <div class="ips-stats-strip-item">
+            <strong id="statChars">-</strong>
+            <span>In-Game Characters</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- NEW TOPIC MODAL -->
+  <div id="topicModal" class="ips-modal hidden" role="dialog" aria-modal="true">
+    <div class="ips-modal-backdrop" id="modalBackdrop"></div>
+    <div class="ips-box ips-modal-card">
+      <div class="ips-box-title">
+        <span id="modalTitle">Start New Topic</span>
+        <button id="closeModalBtn" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">&times;</button>
+      </div>
+      <div class="ips-box-body">
+        <form id="newTopicForm">
+          <div class="form-group hidden" id="topicCatGroup">
+            <label for="topicCatSelect">Select Forum</label>
+            <select id="topicCatSelect"></select>
+          </div>
+          <div class="form-group">
+            <label for="topicTitleInput">Topic Title</label>
+            <input type="text" id="topicTitleInput" maxlength="140" required placeholder="Enter a clear title..." />
+          </div>
+          <div class="form-group">
+            <label for="topicBodyInput">Content</label>
+            <textarea id="topicBodyInput" rows="8" maxlength="6000" required placeholder="Write your topic content..."></textarea>
+          </div>
+          <div id="modalError" class="form-error hidden"></div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" class="btn btn-ghost" id="cancelModalBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="submitTopicBtn">Submit Topic</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="ips-footer">
+    <div class="ips-wrap ips-footer-inner">
+      <span>GTA: Valen County Community &middot; Roleplay Forums</span>
+      <button type="button" class="ips-theme-toggle" id="themeToggleBtn">Theme: Blue Light (Switch to Dark)</button>
+    </div>
+  </footer>
+
+  <script src="/common.js"></script>
+  <script src="/forum.js"></script>
+</body>
+</html>

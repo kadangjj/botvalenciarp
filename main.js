@@ -170,6 +170,7 @@ global.__mediaToolsPromise = mediaToolsPromise;
 
 const boomboxConverter = require("./functions/boomboxConverter");
 const { getLogoUrl } = require("./functions/logo");
+const { registerWebPortal } = require("./functions/webPortal");
 
 process.on("unhandledRejection", (reason) => {
   console.error("[Process] Unhandled Rejection:", reason);
@@ -183,9 +184,39 @@ const app = express();
 const PORT = process.env.SERVER_PORT || process.env.PORT || (config.boombox && config.boombox.port) || 7779;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Serve SA-MP 0.3.DL / open.mp artwork (.dff / .txd) with strict binary headers (no tuxedo MIME, no keep-alive stall)
+app.all("/models/:filename", (req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return next();
+  const safeName = path.basename(req.params.filename);
+  const filePath = path.join(__dirname, "public", "models", safeName);
+  if (!fs.existsSync(filePath)) return res.status(404).end();
+  const stat = fs.statSync(filePath);
+  res.writeHead(200, {
+    "Content-Type": "application/octet-stream",
+    "Content-Length": stat.size,
+    "Cache-Control": "no-transform",
+    "Connection": "close",
+  });
+  if (req.method === "HEAD") return res.end();
+  fs.createReadStream(filePath).pipe(res);
+});
+
 app.use(express.static(path.join(__dirname, "public")));
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+app.get("/forum", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "forum.html"));
+});
+app.get("/ucp", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "ucp.html"));
+});
+app.get("/account", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "account.html"));
+});
+app.get("/portal", (req, res) => {
+  res.redirect("/forum");
 });
 
 // ── BOOMBOX YOUTUBE -> MP3 API (yt-dlp + ffmpeg) ──
@@ -516,10 +547,6 @@ app.post("/price-update", async (req, res) => {
   }
 });
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Web server running on 0.0.0.0:${PORT}`);
-});
-
 // ── BOT SETUP ──
 const client = new Client({
   intents: [
@@ -532,6 +559,13 @@ const client = new Client({
   ],
 });
 client.commands = new Collection();
+
+// Register Web Portal routes (OAuth2, Create UCP, Account Info, Role & Faction Forums)
+registerWebPortal(app, client);
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Web server running on 0.0.0.0:${PORT}`);
+});
 
 // Load commands
 const commandFolders = fs.readdirSync("./commands");

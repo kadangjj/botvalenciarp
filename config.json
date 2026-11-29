@@ -36,6 +36,18 @@
     "updateLogs": "1332004981112307712",
     "memberLog": ""
   },
+  "web": {
+    "baseUrl": "http://34.142.232.231:7779",
+    "clientSecret": "",
+    "sessionSecret": "valencia-web-portal-secret-change-me",
+    "factionRoles": {
+      "sapd": "",
+      "sags": "",
+      "samd": "",
+      "sana": "",
+      "illegal": ""
+    }
+  },
   "boombox": {
     "mode": "local",
     "port": 7779,

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create UCP - GTA: Valen County</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/panel.css" />
+</head>
+<body>
+  <header class="p-topbar">
+    <div class="p-wrap p-topbar-inner">
+      <a href="/" class="p-brand">
+        <img id="brandLogo" class="p-brand-logo hidden" alt="Logo" />
+        <div>
+          <span class="p-brand-name" id="brandTitle">GTA: Valen County</span>
+          <span class="p-brand-tag">User Control Panel</span>
+        </div>
+      </a>
+
+      <nav class="p-nav" aria-label="Primary">
+        <a href="/" class="p-nav-link">Home</a>
+        <a href="/forum" class="p-nav-link">Forums</a>
+        <a href="/ucp" class="p-nav-link active">Create UCP</a>
+        <a href="/account" class="p-nav-link">Account Info</a>
+      </nav>
+
+      <div class="p-userbar" id="authSlot">
+        <a href="/auth/discord?returnTo=/ucp" class="ips-signin-link">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="p-main">
+    <div class="p-wrap">
+      <div id="globalAlert" class="ips-alert hidden"></div>
+
+      <div class="p-hero">
+        <span class="p-eyebrow">Player Onboarding</span>
+        <h1>Create Your UCP Account</h1>
+        <p>Link your Discord identity to register a single User Control Panel for GTA: Valen County.</p>
+      </div>
+
+      <div class="p-split">
+        <div id="ucpMain">
+          <div class="p-card">
+            <div class="muted">Loading registration portal...</div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="p-card">
+            <div class="p-card-head">
+              <div>
+                <div class="p-card-title">How It Works</div>
+                <div class="p-card-sub">Quick 4-step registration</div>
+              </div>
+            </div>
+            <ol class="p-steps">
+              <li>
+                <span class="p-step-num">1</span>
+                <div><strong>Sign In with Discord</strong>One Discord account can only register one UCP.</div>
+              </li>
+              <li>
+                <span class="p-step-num">2</span>
+                <div><strong>Join Official Discord</strong>Required so the bot can assign your Citizen role.</div>
+              </li>
+              <li>
+                <span class="p-step-num">3</span>
+                <div><strong>Pick UCP Username</strong>3-20 characters using letters, numbers, or <code>_</code>.</div>
+              </li>
+              <li>
+                <span class="p-step-num">4</span>
+                <div><strong>Save Your PIN</strong>Sent via Discord DM &amp; Email for your first in-game login.</div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="p-card">
+            <div class="p-card-head">
+              <div>
+                <div class="p-card-title">Live Server</div>
+                <div class="p-card-sub" id="sideServerIp">34.142.232.231:7777</div>
+              </div>
+              <span id="liveStatusBadge" class="server-status-badge status-offline"><span class="live-dot"></span>CHECKING</span>
+            </div>
+            <div class="online-ic-box">
+              <div class="online-ic-head">
+                <span class="muted">Players Online IC</span>
+                <strong id="livePlayersCount">- / -</strong>
+              </div>
+              <div class="players-bar">
+                <div class="players-bar-fill" id="livePlayersBar" style="width:0%"></div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+              <button class="btn btn-primary btn-sm" id="sideCopyIpBtn">Copy IP</button>
+              <a href="/account" class="btn btn-secondary btn-sm">Account Info</a>
+            </div>
+            <div class="rules-list" id="liveServerRules">
+              <div class="muted" style="font-size:12px;">Loading server rules...</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="p-footer">
+    <div class="p-wrap p-footer-inner">
+      <div class="p-footer-links">
+        <span>GTA: Valen County</span>
+        <a href="/">Home</a>
+        <a href="/forum">Forums</a>
+        <a href="/account">Account</a>
+      </div>
+      <button type="button" class="p-theme-toggle" id="themeToggleBtn">Theme: Blue Light</button>
+    </div>
+  </footer>
+
+  <script src="/common.js"></script>
+  <script src="/ucp.js"></script>
+</body>
+</html>
